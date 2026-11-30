@@ -114,3 +114,9 @@ No looping motion, no scroll-jacking, nothing waits for an animation to become r
 - **Home additions kept small:** the first-visit price already sits in the card, so it is not repeated; coaches appear as three small portraits in the studio intro, linking to Apie studiją.
 - **Micro-interactions:** logo pulse redraws once on hover/focus; primary coral buttons give one "beat" ring on press. Both off under reduced motion.
 - **Performance:** the timetable day highlight is placed instantly on load and resize (it used to animate its width from zero while the page loaded); home TBT on Lighthouse mobile went from 1.5 s to 0.7 s.
+
+## v2.3 (same branch): phone performance, timetable, rhythm line
+
+- **Performance (Lighthouse mobile, home):** 63–74 → 91–95; TBT 1.5 s → ~0.15 s. Prerendered markup is kept (no second render), the timetable is built on idle (or at once when a link targets it), below-the-fold home sections use `content-visibility: auto`, and the font request no longer includes the italic axis.
+- **Timetable:** each session is a card like the hero card (about 140 px tall on phones instead of 270), coral "Registruotis", rounded level chips, pill-shaped day and view switches; a full session puts the waitlist button on its own row.
+- **Ritmo skalė:** baseline moved to the middle, softened amplitude curve (calm formats stay readable), taller stage on phones, thicker line.

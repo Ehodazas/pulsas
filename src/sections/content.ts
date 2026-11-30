@@ -25,12 +25,17 @@ import { setTimetable } from './timetable';
 
 const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 
+/** Prerendered pages already contain this markup: keep it (no second layout of the same content), fill only when empty (dev). */
+const fill = (el: Element | null, html: () => string) => {
+  if (el && !el.firstElementChild) el.innerHTML = html();
+};
+
 /* ---------- Formats page: index list + switching detail panel ---------- */
 
 export function renderFormats() {
   const el = q('[data-formats]');
   if (!el) return;
-  el.innerHTML = formatsMarkup();
+  fill(el, formatsMarkup);
 
   const select = (id: string) => {
     $$('[data-fmt-select]', el).forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.fmtSelect === id)));
@@ -55,11 +60,11 @@ const sweepMs: Record<number, number> = { 1: 2600, 2: 2200, 3: 1700, 4: 1300, 5:
 
 export function renderRhythm() {
   const mini = q('[data-tt-rhythm]');
-  if (mini) mini.innerHTML = weekRhythmSvg({ height: 64, labels: false, cls: 'wk--mini' });
+  fill(mini, () => weekRhythmSvg({ height: 64, labels: false, cls: 'wk--mini' }));
 
   const el = q('[data-rhythm]');
   if (!el) return;
-  el.innerHTML = rhythmMarkup();
+  fill(el, rhythmMarkup);
   const line = q<SVGPathElement & HTMLElement>('[data-rhythm-line]', el)!;
   const dot = q('[data-rhythm-dot]', el)!;
   const info = q('[data-rhythm-info]', el)!;
@@ -70,7 +75,7 @@ export function renderRhythm() {
   const placeDot = (ys: number[], t: number) => {
     const i = Math.min(ys.length - 1, Math.round(t * (ys.length - 1)));
     dot.style.left = `${t * 100}%`;
-    dot.style.top = `${8 + (ys[i] / 96) * 88}%`; // the svg sits in the 8%–96% band of the stage
+    dot.style.top = `${6 + (ys[i] / 96) * 88}%`; // the svg sits in the 6%–94% band of the stage
   };
 
   const show = (id: FormatId) => {
@@ -131,9 +136,9 @@ export function renderRhythm() {
 
 export function renderCoaches() {
   const el = q('[data-coaches]');
-  if (el) el.innerHTML = coachesMarkup();
+  fill(el, coachesMarkup);
   const strip = q('[data-coach-strip]');
-  if (strip) strip.innerHTML = coachStripMarkup();
+  fill(strip, coachStripMarkup);
 }
 
 /* ---------- Pricing (Kainos) ---------- */
@@ -143,7 +148,7 @@ export function renderPricing() {
   if (note) note.innerHTML = `<strong>Demo kainos.</strong> ${esc(pricingNote)}`;
   const el = q('[data-pricing]');
   if (!el) return;
-  el.innerHTML = pricingMarkup();
+  fill(el, pricingMarkup);
   el.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-plan]');
     const plan = plans.find((p) => p.id === b?.dataset.plan);
@@ -155,15 +160,15 @@ export function renderPricing() {
 
 export function renderInfo() {
   const arrival = q('[data-arrival]');
-  if (arrival) arrival.innerHTML = arrivalMarkup();
+  fill(arrival, arrivalMarkup);
   const offer = q('[data-first-offer]');
-  if (offer) offer.innerHTML = firstOfferMarkup();
+  fill(offer, firstOfferMarkup);
   const faqEl = q('[data-faq]');
-  if (faqEl) faqEl.innerHTML = faqMarkup();
+  fill(faqEl, faqMarkup);
 
   $$('[data-studio-city]').forEach((e) => (e.textContent = `${studio.location.city} · demo vieta`));
   $$('[data-studio-location-note]').forEach((e) => (e.textContent = studio.location.note));
-  $$('[data-hours]').forEach((e) => (e.innerHTML = hoursMarkup()));
+  $$('[data-hours]').forEach((e) => fill(e, hoursMarkup));
   $$('[data-hours-note]').forEach((e) => (e.textContent = studio.hoursNote));
   $$<HTMLAnchorElement>('[data-studio-email-link]').forEach((link) => {
     link.href = `mailto:${studio.email}`;

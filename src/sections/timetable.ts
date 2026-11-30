@@ -44,14 +44,14 @@ const slotHtml = (s: Session, i: number) => {
   const f = formatById(s.format);
   const c = coachById(s.coach);
   const full = spotsLeft(s) === 0;
-  return `<li class="slot" style="--i:${i}">
-    <p class="slot__time"><span class="slot__start">${s.start}</span><span class="slot__end">–${endTime(s.start, s.duration)} · ${s.duration} min</span></p>
+  return `<li class="slot${full ? ' is-full' : ''}" style="--i:${i}">
+    <p class="slot__time"><span class="slot__start">${s.start}</span><span class="slot__end">–${endTime(s.start, s.duration)}<span class="slot__dur">${s.duration} min</span></span></p>
     <div class="slot__main">
       <p class="slot__name"><span class="slot__fmt">${esc(f.name)}</span>${s.focus ? `<span class="slot__focus">${esc(s.focus)}</span>` : ''}</p>
       <p class="slot__meta"><span>${esc(c.name)}</span><span class="slot__level" data-level="${s.level}">${esc(levelLabel(s.level))}</span></p>
     </div>
     ${capacityHtml(s)}
-    <button class="btn ${full ? 'btn--outline' : 'btn--ink'} btn--sm slot__btn" type="button" data-book="${s.id}"
+    <button class="btn ${full ? 'btn--outline' : 'btn--accent'} btn--sm slot__btn" type="button" data-book="${s.id}"
       aria-label="${full ? 'Laukiančiųjų sąrašas' : 'Registruotis'}: ${esc(f.name)}, ${DAYS[s.day]} ${s.start}">
       ${full ? 'Laukiančiųjų sąrašas' : 'Registruotis'}
     </button>
@@ -210,6 +210,7 @@ function readUrl() {
 
 /** Public API used by the hero card and the rhythm scale. */
 export function setTimetable(partial: Partial<State>, opts: { scroll?: boolean } = {}) {
+  if (!ready) initTimetable(); // started lazily (main.ts): make sure it exists before use
   if (!ready) return;
   Object.assign(state, partial);
   update();
@@ -219,6 +220,7 @@ export function setTimetable(partial: Partial<State>, opts: { scroll?: boolean }
 }
 
 export function initTimetable() {
+  if (ready) return;
   const el = document.querySelector<HTMLElement>('[data-timetable]');
   if (!el) return;
   root = el;

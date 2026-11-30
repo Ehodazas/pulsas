@@ -1188,3 +1188,74 @@ main:focus { outline: none; }
 /* ---------- FAQ + first visit: same card language ---------- */
 .first__offer { border-color: var(--accent); }
 .faq .faq__item summary { min-height: 52px; }
+
+/* Performance: below-the-fold home sections are laid out only when they approach the viewport.
+   contain-intrinsic-size keeps the scrollbar stable (auto remembers the real size once rendered). */
+.rhythm-sec, .studio-short, .contacts { content-visibility: auto; contain-intrinsic-size: auto 720px; }
+
+/* =========================================================
+   v2.3 timetable: same card language as the hero card, compact on phones
+   ========================================================= */
+.timetable .tt__bar { border-top: 0; padding-top: 6px; }
+.timetable .days { background: var(--c-off); border: 1px solid var(--line-l); border-radius: 14px; padding: 4px; }
+.timetable .day { border-radius: 10px; min-height: 58px; }
+.timetable .day:hover:not([aria-selected='true']) { background: var(--paper-2); }
+.timetable .days__indicator { top: 4px; height: calc(100% - 8px); border-radius: 10px; background: var(--c-charcoal); }
+.timetable .day__today { border-radius: 50%; outline: 0; box-shadow: 0 0 0 2px var(--c-off); }
+.timetable .day[aria-selected='true'] .day__today { box-shadow: 0 0 0 2px var(--c-charcoal); }
+.timetable .view-switch { border: 1px solid var(--line-l); border-radius: 999px; padding: 3px; background: var(--c-off); gap: 2px; }
+.timetable .view-switch button { border-radius: 999px; min-height: 38px; }
+.timetable .view-switch button[aria-pressed='true'] { background: var(--c-charcoal); color: var(--c-cream); }
+.timetable .select select { border-bottom-width: 1px; }
+.timetable .toggle input, .timetable .toggle input::after { border-radius: 999px; }
+.timetable .toggle input { border-width: 1.5px; }
+
+.timetable .slots { border-top: 0; display: grid; gap: 10px; }
+.timetable .slot {
+  grid-template-columns: 74px minmax(0, 1fr) auto; grid-template-areas: 'time main main' 'time cap btn';
+  gap: 8px 14px; align-items: center; margin: 0; padding: 14px 14px 14px 16px;
+  border: 1px solid var(--line-l); border-radius: 14px; background: var(--c-off);
+}
+.timetable .slot__time { align-self: start; }
+.timetable .slot__start { font-size: 2.1rem; }
+.timetable .slot__fmt { font-stretch: 62%; font-weight: 860; font-size: 1.45rem; letter-spacing: 0; line-height: 1; }
+.timetable .slot__meta { gap: 4px 10px; font-size: 0.86rem; }
+.timetable .slot__level { border-radius: 999px; padding: 2px 9px; font-size: 0.66rem; border-color: var(--line-l); }
+.timetable .slot__level[data-level='pradedantiesiems'] { background: var(--peach); border-color: transparent; }
+.timetable .slot__level[data-level='pazengusiems'] { background: var(--c-charcoal); color: var(--c-cream); border-color: transparent; }
+.timetable .cap { gap: 4px; }
+.timetable .cap__bar { max-width: 120px; height: 4px; border-radius: 999px; overflow: hidden; }
+.timetable .cap__bar i { border-radius: 999px; background: var(--c-charcoal); }
+.timetable .cap.is-low .cap__bar i { background: var(--accent-deep); }
+.timetable .cap__text { font-size: 0.8rem; }
+.timetable .slot__btn { justify-self: end; margin: 0; padding-inline: 14px; }
+.timetable .slot.is-focus { border-color: var(--accent-deep); box-shadow: inset 4px 0 0 var(--accent-deep); }
+@media (min-width: 760px) {
+  .timetable .slot {
+    grid-template-columns: 130px minmax(0, 1fr) 170px auto; grid-template-areas: 'time main cap btn';
+    padding: 16px 18px; margin: 0;
+  }
+  .timetable .slot:hover { background: #fff; }
+  .timetable .slot__start { font-size: 2.6rem; }
+}
+@media (max-width: 380px) {
+  .timetable .slot { grid-template-columns: 64px minmax(0, 1fr) auto; padding-inline: 12px; gap: 8px 10px; }
+  .timetable .slot__start { font-size: 1.9rem; }
+}
+
+/* Week view: same cards */
+.timetable .wslot { border-radius: 12px; }
+.slot__dur::before { content: ' · '; }
+@media (max-width: 759px) {
+  .timetable .slot__dur { display: block; }
+  .timetable .slot__dur::before { content: none; }
+  /* Full sessions: the longer waitlist button gets its own row instead of squeezing the spots text. */
+  .timetable .slot.is-full { grid-template-areas: 'time main main' 'time cap cap' 'time btn btn'; }
+  .timetable .slot.is-full .slot__btn { justify-self: start; }
+}
+
+/* Ritmo skalė on phones: a taller stage so the line, not the empty box, carries the section */
+.rhythm__stage { height: clamp(150px, 24vw, 210px); }
+.rhythm__wave { inset: 6% 0 6%; height: 88%; }
+.rhythm__wave .rhythm__line { stroke-width: 3; }
+.rhythm__facts div { align-content: start; }

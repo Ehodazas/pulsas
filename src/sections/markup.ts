@@ -131,7 +131,11 @@ export const footerRhythmMarkup = () => `
     <span class="wk__legend-note">Savaitės ritmas: kiekviena kapsulė — viena treniruotė, aukštis — iliustracinis intensyvumas.</span>
   </p>`;
 
-/** Vertices of the same pulse line as wavePath(), as [x, y] pairs (x always increases). */
+/** Ritmo skalė geometry: baseline in the middle and a softened amplitude curve, so calm formats still read on a phone. */
+const RB = 58;
+const ramp = (h: number) => Math.pow(h, 0.7) * 48;
+
+/** Vertices of the rhythm line as [x, y] pairs (x always increases). */
 export function wavePoints(beats: [number, number][]): [number, number][] {
   const rise = 7;
   const fall = 10;
@@ -141,19 +145,19 @@ export function wavePoints(beats: [number, number][]): [number, number][] {
   const body = beats.reduce((sum, [, gap]) => sum + rise + fall + back + gap * unit, 0);
   const scale = (W - lead * 2) / body;
   let x = lead;
-  const pts: [number, number][] = [[0, BASE], [lead, BASE]];
+  const pts: [number, number][] = [[0, RB], [lead, RB]];
   for (const [h, gap] of beats) {
-    const amp = h * (BASE - 8);
+    const amp = ramp(h);
     x += rise * scale;
-    pts.push([x, BASE - amp]);
+    pts.push([x, RB - amp]);
     x += fall * scale;
-    pts.push([x, BASE + amp * 0.32]);
+    pts.push([x, RB + amp * 0.32]);
     x += back * scale;
-    pts.push([x, BASE]);
+    pts.push([x, RB]);
     x += gap * unit * scale;
-    if (gap > 0) pts.push([x, BASE]);
+    if (gap > 0) pts.push([x, RB]);
   }
-  pts.push([W, BASE]);
+  pts.push([W, RB]);
   return pts;
 }
 
@@ -205,7 +209,7 @@ export const rhythmMarkup = () => {
     </div>
     <div class="rhythm__stage">
       <svg class="rhythm__wave" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path class="rhythm__base" d="M0 ${BASE}H${W}" />
+        <path class="rhythm__base" d="M0 ${RB}H${W}" />
         <path class="rhythm__line" d="${samplesToPath(sampleWave(first.rhythm.beats))}" data-rhythm-line />
       </svg>
       <span class="rhythm__dot" aria-hidden="true" data-rhythm-dot></span>

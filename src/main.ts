@@ -16,7 +16,10 @@ const target = moved[location.hash];
 if (target && !document.getElementById(location.hash.slice(1))) location.replace(target);
 
 initRegistration();
-initTimetable();
+// The timetable sits below the first screen: build it when the browser is idle (or at once when a link asks for it).
+if (location.search || location.hash === '#tvarkarastis') initTimetable();
+else if ('requestIdleCallback' in window) requestIdleCallback(() => initTimetable(), { timeout: 1200 });
+else setTimeout(initTimetable, 300);
 if (document.querySelector('[data-picker]')) initPicker();
 renderFormats();
 renderRhythm();
