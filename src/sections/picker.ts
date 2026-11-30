@@ -4,7 +4,8 @@
 
 import { coachById } from '../data/coaches';
 import { formatById } from '../data/formats';
-import { spotsLeft } from '../data/sessions';
+import { plans } from '../data/pricing';
+import { levels, spotsLeft, type Session } from '../data/sessions';
 import { dayParts, findNext, type DayPart, type NextResult } from '../lib/next-session';
 import { $, $$, DAYS_ACC, endTime, esc, plural, prefersReducedMotion } from '../lib/util';
 import { openRegistration } from './registration';
@@ -12,6 +13,11 @@ import { setTimetable } from './timetable';
 
 const dayLabel = (offset: number, day: number) =>
   offset === 0 ? 'Šiandien' : offset === 1 ? 'Rytoj' : DAYS_ACC[day][0].toUpperCase() + DAYS_ACC[day].slice(1);
+
+const levelLabel = (s: Session) => levels.find((l) => l.id === s.level)?.label ?? '';
+const single = plans.find((p) => p.id === 'single');
+const BOOK = 'Registruotis į treniruotę';
+const WAIT = 'Į laukiančiųjų sąrašą';
 
 const spotsText = (left: number) => (left === 0 ? 'Vietų nebėra' : `Liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])}`);
 
@@ -31,7 +37,8 @@ export function pickBodyHtml(r: NextResult | null, part: DayPart | null): string
     <p class="pick__day" data-testid="pick-day">${dayLabel(r.offset, s.day)}</p>
     <p class="pick__time" data-testid="pick-time"><span class="pick__start">${s.start}</span><span class="pick__end">–${endTime(s.start, s.duration)}</span></p>
     <p class="pick__name" data-testid="pick-name">${esc(f.name)}${s.focus ? `<span class="pick__focus">${esc(s.focus)}</span>` : ''}</p>
-    <p class="pick__meta"><span>${esc(coachById(s.coach).name)}</span><span class="pick__spots ${left === 0 ? 'is-full' : left <= 2 ? 'is-low' : ''}" data-testid="pick-spots">${spotsText(left)}</span></p>`;
+    <p class="pick__meta"><span>${esc(coachById(s.coach).name)}</span><span class="pick__spots ${left === 0 ? 'is-full' : left <= 2 ? 'is-low' : ''}" data-testid="pick-spots">${spotsText(left)}</span></p>
+    <p class="pick__offer" data-testid="pick-offer"><span class="pick__level" data-testid="pick-level">${esc(levelLabel(s))}</span>${single ? `<span>Vienkartinė ${single.price} € <span class="pick__tag">demo kaina</span></span>` : ''}</p>`;
 }
 
 export function initPicker() {
@@ -79,9 +86,9 @@ export function initPicker() {
       const s = result.session;
       const f = formatById(s.format);
       const full = spotsLeft(s) === 0;
-      book.textContent = full ? 'Į laukiančiųjų sąrašą' : 'Rezervuoti';
+      book.textContent = full ? WAIT : BOOK;
       book.dataset.mode = full ? 'waitlist' : 'book';
-      book.setAttribute('aria-label', `${full ? 'Į laukiančiųjų sąrašą' : 'Rezervuoti'}: ${f.name}, ${dayLabel(result.offset, s.day).toLowerCase()} ${s.start}`);
+      book.setAttribute('aria-label', `${full ? WAIT : BOOK}: ${f.name}, ${dayLabel(result.offset, s.day).toLowerCase()} ${s.start}`);
       status.textContent = animate ? `${label.textContent}: ${dayLabel(result.offset, s.day).toLowerCase()} ${s.start}, ${f.name}. ${spotsText(spotsLeft(s))}.` : '';
     } else {
       book.textContent = 'Peržiūrėti tvarkaraštį';

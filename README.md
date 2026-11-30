@@ -55,7 +55,7 @@ The site has no booking backend, so the form sends an **inquiry**. It never clai
 
 ## Images
 
-The site uses ten distinct, licensed photos: one each for the hero, the four formats and the two studio shots, plus three coach portraits. No photo is reused anywhere on the page. Sources, photographers and license notes are in [`photos-src/SOURCES.md`](photos-src/SOURCES.md).
+The site uses ten distinct, licensed photos: the hero, the four formats, two studio shots and three coach portraits. No photo is used twice. Sources, photographers and license notes are in [`photos-src/SOURCES.md`](photos-src/SOURCES.md).
 
 `npm run images` (sharp) crops the sources in `photos-src/`, applies one shared colour grade and writes responsive WebP files to `public/img/`. It also writes the 1200×630 social card `public/og-image.jpg`. The hero is art-directed through `<picture>`, with a portrait crop on desktop and a landscape crop on phones, and is preloaded. All other images are lazy-loaded.
 
@@ -67,13 +67,25 @@ If an image fails to load, its frame shows a neutral pattern, so the layout does
 
 The hero shows a still photo of a coach working alongside a client, with a booking card for the nearest upcoming session and a Ryte / Dieną / Vakare switch. The earlier video loop is no longer loaded; `scripts/prepare-video.mjs` and `public/video/` remain only until the v2 merge review. Design decisions and the motion plan are in `DESIGN.md`.
 
+## Pages
+
+Five pages: `index.html` (home), `treniruotes.html`, `kainos.html`, `apie.html`, `pirmas-kartas.html`. The shared header and footer live in `partials/` and are inserted by a small Vite plugin (`vite.config.ts`). `scripts/prerender.mjs` fills the content markers of every built page, so each page works when opened or reloaded directly.
+
 ## Tests
 
-`npx playwright test` runs the v2 feature tests (`tests/picker.spec.mjs`) on a 390×844 phone and a 1440×900 desktop against the Vite dev server. `node scripts/qa-v2-capture.mjs` (with `npx vite --port 5199 --host 127.0.0.1` running) writes review screenshots and a short screen recording to `.qa/v2/`.
+`npx playwright test` runs the feature, page and accessibility tests (`tests/`) at 360×640, 390×844 and 1440×900 against the Vite dev server. To test the production build the way GitHub Pages serves the v2 preview:
+
+```bash
+npm run build
+node scripts/serve-pages.mjs 4321
+BASE_URL=http://127.0.0.1:4321/pulsas/v2/ npx playwright test
+```
+
+`node scripts/qa-v2-capture.mjs` (with that server running) writes review screenshots and a short screen recording to `.qa/v2/`.
 
 ## Ritmo skalė
 
-The rhythm scale under the formats compares the four formats as pulse lines drawn in the same style as the logo. Each line shows how a class is structured, meaning when people work and when they recover, along with tempo, group size (read from the timetable data) and how suitable the format is for beginners. The lines are **illustrative**. They do not measure heart rate or any other physiological value, and the page says so. Each line draws once when it scrolls into view and stays static under `prefers-reduced-motion`.
+The rhythm scale on the home page is one pulse line drawn in the logo's style. Choosing a format (Mobility, Functional, Strength, HIIT) morphs the line into that format's structure, meaning when people work and when they recover, and a dot then runs along it once at the format's tempo. Tempo, structure, duration, group size (read from the timetable data) and suitability for beginners are listed under it. The lines are **illustrative**. They do not measure heart rate or any other physiological value, and the page says so. Under `prefers-reduced-motion` the chosen line appears at once, without the dot.
 
 ## Accessibility & motion
 

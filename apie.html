@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apie studiją — PULSAS (demo)</title>
+    <meta name="description" content="PULSAS treneriai, salė ir atvykimo informacija. Demonstracinis projektas: vardai, nuotraukos ir adresas iliustraciniai." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <header class="page-head" id="top">
+        <h1 class="page-title">Apie studiją</h1>
+        <p class="page-lead">Treneriai, salė ir tai, ką verta žinoti prieš atvykstant.</p>
+        <p><a class="link" href="pirmas-kartas.html">Pirmas kartas ir DUK →</a></p>
+      </header>
+
+      <section class="coaches section" id="treneriai" aria-labelledby="coaches-title">
+        <header class="section-head section-head--split">
+          <h2 class="display-2" id="coaches-title">Treneriai</h2>
+          <p class="demo-note demo-note--dark" role="note">Iliustraciniai profiliai – vardai ir nuotraukos skirti demonstracijai.</p>
+        </header>
+        <div class="coaches__row" data-coaches><!--prerender:coaches--></div>
+      </section>
+
+      <section class="studio section" id="studija" aria-labelledby="studio-title">
+        <h2 class="display-2" id="studio-title">Salė</h2>
+        <div class="studio__grid">
+          <img class="studio__img" src="/img/studio-wide-800.webp" srcset="/img/studio-wide-800.webp 800w, /img/studio-wide-1400.webp 1400w" sizes="(min-width: 900px) 62vw, 100vw" width="1400" height="933" loading="lazy" decoding="async" alt="Tuščia jėgos zona: du štangų stovai, diskai ir štanga ant guminės dangos" />
+          <div class="studio__principles">
+            <article class="principle">
+              <h3>Treneris visada šalia</h3>
+              <p>Ne tik rodo pratimą, bet ir taiso techniką. Grupė iki 14 žmonių, jėgos treniruotėse – iki 10.</p>
+            </article>
+            <article class="principle">
+              <h3>Visi lygiai laukiami</h3>
+              <p>Tas pats pratimas – keli variantai. Pradedantysis ir pažengęs treniruojasi greta, kiekvienas savo tempu.</p>
+            </article>
+            <article class="principle">
+              <h3>Planas, ne atsitiktinumas</h3>
+              <p>Treniruotės sudėliotos savaitės ciklais, kad krūvis augtų palaipsniui, o kūnas spėtų atsigauti.</p>
+            </article>
+          </div>
+          <figure class="studio__detail">
+            <img src="/img/studio-detail-480.webp" srcset="/img/studio-detail-480.webp 480w, /img/studio-detail-800.webp 800w" sizes="(min-width: 900px) 30vw, 100vw" width="800" height="667" loading="lazy" decoding="async" alt="Eilė juodų girių ant salės grindų" />
+            <figcaption>Štangos ir diskai · Girios · Medicininiai kamuoliai · Irklavimo ir dviračių treniruokliai · Žiedai ir skersinis · Kilimėliai ir volai</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="info section is-light" id="info" aria-labelledby="info-title">
+        <h2 class="display-2" id="info-title">Kaip atvykti</h2>
+        <div class="info__facts">
+          <div class="fact">
+            <h3 class="fact__label">Vieta</h3>
+            <p class="fact__big" data-studio-city>Vilnius · demo vieta</p>
+            <p class="fact__muted" data-studio-location-note></p>
+          </div>
+          <div class="fact">
+            <h3 class="fact__label">Darbo laikas</h3>
+            <dl class="hours" data-hours><!--prerender:hours--></dl>
+            <p class="fact__muted" data-hours-note></p>
+          </div>
+          <div class="fact">
+            <h3 class="fact__label">El. paštas</h3>
+            <p class="fact__big"><a class="link" data-studio-email-link></a></p>
+            <button class="btn btn--accent btn--sm" type="button" data-question>Užduoti klausimą</button>
+          </div>
+        </div>
+        <a class="btn btn--accent" href="pirmas-kartas.html">Pirmas vizitas ir DUK</a>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

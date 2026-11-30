@@ -1,76 +1,75 @@
-// Captures v2 review material into .qa/v2: first-screen screenshots, state screenshots and a short
-// screen recording with the three motion effects in sequence. Needs the dev server:
-//   npx vite --port 5199 --host 127.0.0.1   then   node scripts/qa-v2-capture.mjs
+// Captures review material into .qa/v2: first screens on both phone sizes and desktop, every page in full,
+// and a short phone recording of the motion (pulse → time of day → rhythm scale → registration sheet).
+//   node scripts/serve-pages.mjs 4321   then   node scripts/qa-v2-capture.mjs
 import { chromium, devices } from '@playwright/test';
 import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:5199/';
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:4321/pulsas/v2/';
 const OUT = '.qa/v2';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 const MON_16 = new Date('2026-11-30T16:00:00+02:00');
-const TUE_16 = new Date('2026-12-01T16:00:00+02:00');
-const phone = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, locale: 'lt-LT', timezoneId: 'Europe/Vilnius' };
-const desk = { viewport: { width: 1440, height: 900 }, locale: 'lt-LT', timezoneId: 'Europe/Vilnius' };
-
+const ctxOpts = (w, h, phone) => ({
+  ...(phone ? devices['Pixel 7'] : {}),
+  viewport: { width: w, height: h },
+  locale: 'lt-LT',
+  timezoneId: 'Europe/Vilnius',
+});
 const browser = await chromium.launch();
 
-async function shot(ctxOpts, time, name, act) {
-  const ctx = await browser.newContext(ctxOpts);
+async function shot(opts, path, name, { full = false, act } = {}) {
+  const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
-  await page.clock.setFixedTime(time);
-  await page.goto(BASE);
-  await page.waitForSelector('[data-testid="pick-time"]');
-  await page.waitForTimeout(1200); // fonts + the one-off pulse draw
+  await page.clock.setFixedTime(MON_16);
+  await page.goto(BASE + path);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(900);
   if (act) await act(page);
-  await page.screenshot({ path: `${OUT}/${name}.png` });
+  if (full) {
+    // reveal-on-scroll content: show it all for a full-page capture
+    await page.evaluate(() => document.querySelectorAll('.has-reveal *').forEach((e) => e.classList.add('is-in')));
+  }
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: full });
   await ctx.close();
 }
 
-await shot(phone, MON_16, '01-mobile-first-screen');
-await shot(desk, MON_16, '02-desktop-first-screen');
-await shot(phone, MON_16, '03-mobile-vakare', async (p) => {
-  await p.getByTestId('part-vakare').click();
-  await p.waitForTimeout(500);
-});
-await shot(phone, TUE_16, '04-mobile-full-waitlist');
-await shot(phone, MON_16, '05-mobile-empty-state', async (p) => {
-  // Same markup the card renders when no session matches (the sample data always has one).
-  await p.evaluate(async () => {
-    const { pickBodyHtml } = await import('/src/sections/picker.ts');
-    document.querySelector('[data-pick-body]').innerHTML = pickBodyHtml(null, 'vakare');
-    const book = document.querySelector('[data-pick-book]');
-    book.textContent = 'Peržiūrėti tvarkaraštį';
-    document.querySelector('[data-testid="part-vakare"]').setAttribute('aria-pressed', 'true');
-  });
-});
-await shot({ ...phone, reducedMotion: 'reduce' }, MON_16, '06-mobile-reduced-motion-booking', async (p) => {
-  await p.getByTestId('part-vakare').click();
-  await p.getByTestId('pick-book').click();
-  await p.waitForTimeout(100);
-});
-await shot(desk, MON_16, '07-desktop-booking', async (p) => {
-  await p.getByTestId('part-vakare').click();
-  await p.getByTestId('pick-book').click();
-  await p.waitForTimeout(500);
+await shot(ctxOpts(360, 640, true), '', '01-phone-360x640-first-screen');
+await shot(ctxOpts(390, 844, true), '', '02-phone-390x844-first-screen');
+await shot(ctxOpts(1440, 900, false), '', '03-desktop-first-screen');
+for (const [path, name] of [['', 'index'], ['treniruotes.html', 'treniruotes'], ['kainos.html', 'kainos'], ['apie.html', 'apie'], ['pirmas-kartas.html', 'pirmas-kartas']]) {
+  await shot(ctxOpts(390, 844, true), path, `page-390-${name}`, { full: true });
+  await shot(ctxOpts(1440, 900, false), path, `page-1440-${name}`, { full: true });
+}
+await shot(ctxOpts(390, 844, true), '', '04-phone-registration-sheet', {
+  act: async (p) => {
+    await p.getByTestId('part-vakare').click();
+    await p.getByTestId('pick-book').click();
+    await p.waitForTimeout(500);
+  },
 });
 
-// Screen recording: pulse signature → Vakare switch → registration sheet.
-const rec = await browser.newContext({ ...phone, deviceScaleFactor: 2, recordVideo: { dir: OUT, size: { width: 390, height: 844 } } });
+// Recording (no fixed clock: it would freeze animation time).
+const rec = await browser.newContext({ ...ctxOpts(390, 844, true), recordVideo: { dir: OUT, size: { width: 390, height: 844 } } });
 const page = await rec.newPage();
-await page.clock.setFixedTime(MON_16);
 await page.goto(BASE);
-await page.waitForTimeout(1600);
-await page.getByTestId('part-ryte').click();
-await page.waitForTimeout(900);
+await page.evaluate(() => document.fonts.ready);
+await page.waitForTimeout(1400);
 await page.getByTestId('part-vakare').click();
-await page.waitForTimeout(1200);
+await page.waitForTimeout(900);
+await page.locator('#ritmas').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 60, behavior: 'smooth' }));
+await page.waitForTimeout(900);
+await page.locator('[data-rhythm-pick="hiit"]').click();
+await page.waitForTimeout(1800);
+await page.locator('[data-rhythm-pick="mobility"]').click();
+await page.waitForTimeout(3300);
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+await page.waitForTimeout(900);
 await page.getByTestId('pick-book').click();
-await page.waitForTimeout(1600);
+await page.waitForTimeout(1500);
 await rec.close();
 const webm = readdirSync(OUT).find((f) => f.endsWith('.webm'));
-if (webm) renameSync(`${OUT}/${webm}`, `${OUT}/08-motion-sequence-mobile.webm`);
+if (webm) renameSync(`${OUT}/${webm}`, `${OUT}/05-motion-phone.webm`);
 
 await browser.close();
 console.log(readdirSync(OUT).join('\n'));

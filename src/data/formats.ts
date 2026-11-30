@@ -48,7 +48,7 @@ export const formats: TrainingFormat[] = [
       structure: 'Stotelės ratu, trumpi perėjimai',
       beginners: 'Tinka — su lengvesniais variantais',
     },
-    image: { base: 'fmt-functional', widths: [560, 960], alt: 'Treneris kartu su kliente atlieka pratimą su medicininiais kamuoliais' },
+    image: { base: 'fmt-functional', widths: [560, 960], alt: 'Funkcinės treniruotės stotelės: lentynos su medicininiais kamuoliais, girios ant grindų ir gimnastikos žiedai' },
   },
   {
     id: 'strength',

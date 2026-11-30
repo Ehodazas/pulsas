@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pirmas kartas — PULSAS (demo)</title>
+    <meta name="description" content="Pirmas apsilankymas PULSAS studijoje: vienkartinė treniruotė su trumpu pokalbiu su treneriu, ką atsinešti ir dažni klausimai. Demonstracinis projektas." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <header class="page-head" id="top">
+        <h1 class="page-title">Pirmas kartas</h1>
+        <p class="page-lead">Viskas, ką verta žinoti prieš pirmą treniruotę.</p>
+      </header>
+      <section class="first section" aria-labelledby="offer-title">
+        <div class="first__offer" data-first-offer><!--prerender:firstOffer--></div>
+        <div class="first__steps">
+          <h2 class="display-3">Prieš atvykstant</h2>
+          <ol class="arrival" data-arrival><!--prerender:arrival--></ol>
+        </div>
+      </section>
+      <section class="faq section is-light" id="duk" aria-labelledby="faq-title">
+        <h2 class="display-2" id="faq-title">Dažni klausimai</h2>
+        <div class="faq__list" data-faq><!--prerender:faq--></div>
+        <button class="btn btn--accent btn--sm" type="button" data-question>Užduoti klausimą</button>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -7,7 +7,8 @@ Neither license grants model or property releases. People and the identities sho
 | File | Used for | Photographer | Source |
 | --- | --- | --- | --- |
 | `hero-video-*.jpg` (poster frames) + `public/video/hero-*.mp4` | Hero video, posters, OG image | Antoni Shkraba | https://www.pexels.com/video/4671976/ |
-| `functional-medball-coaching.jpg` | Functional; v2 hero (`hero-*`) | Julia Larson | https://www.pexels.com/photo/6455800/ |
+| `functional-medball-coaching.jpg` | v2 hero (`hero-*`) | Julia Larson | https://www.pexels.com/photo/6455800/ |
+| `functional-stations.jpg` | Functional (work stations) | Geancarlo Peruzzolo | https://www.pexels.com/photo/6796964/ |
 | `strength-back-squat.jpg` | Strength | Alora Griffiths | https://unsplash.com/photos/aVrZMPgN_Vg |
 | `hiit-jump-ropes.jpg` | HIIT | cottonbro studio | https://www.pexels.com/photo/4761352/ |
 | `mobility-floor-stretch.jpg` | Mobility | Pavel Danilyuk | https://www.pexels.com/photo/6926037/ |
@@ -16,6 +17,10 @@ Neither license grants model or property releases. People and the identities sho
 | `coach-ieva.jpg` | Coach "Ieva K." | Rafik Wahba | https://unsplash.com/photos/ZkAy5kqvs-A |
 | `coach-lukas.jpg` | Coach "Lukas R." | Vitaly Gariev | https://unsplash.com/photos/V-gUIqzSXig |
 | `coach-dovydas.jpg` | Coach "Dovydas P." | Lorenzo Fattò Offidani | https://unsplash.com/photos/P6T1R9rSL0Q |
+
+## v2.1 addition
+
+- `functional-stations.jpg` was downloaded on 2026-11-30 (2400 px export of the 4608×3456 original). The photo page showed **License: Free** (Pexels License). No people in frame; a CrossFit-style box with medicine balls, kettlebells, rings and a rig.
 
 ## Notes from the photo review
 

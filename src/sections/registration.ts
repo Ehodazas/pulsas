@@ -1,7 +1,7 @@
 import { coachById } from '../data/coaches';
 import { formatById } from '../data/formats';
-import type { Plan } from '../data/pricing';
-import { spotsLeft, type Session } from '../data/sessions';
+import { plans, type Plan } from '../data/pricing';
+import { levels, spotsLeft, type Session } from '../data/sessions';
 import { studio } from '../data/studio';
 import { isDemoMode, submitInquiry, type InquiryPayload, type SubmitResult } from '../lib/submit';
 import { $, DAYS, endTime, esc, plural } from '../lib/util';
@@ -14,6 +14,8 @@ export type RegContext =
 let dialog: HTMLDialogElement;
 let current: RegContext | null = null;
 let lastTrigger: HTMLElement | null = null;
+
+const single = plans.find((p) => p.id === 'single');
 
 const describe = (ctx: RegContext) => {
   if (ctx.kind === 'session') {
@@ -28,10 +30,16 @@ const describe = (ctx: RegContext) => {
       title: full ? 'Laukiančiųjų sąrašas' : 'Registracijos užklausa',
       label: f.name,
       heading: s.focus ? `${f.name} · ${s.focus}` : f.name,
-      meta: [when, `Treneris: ${c.name}`, full ? 'Vietų nėra (demo)' : `Liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])} (demo)`],
+      meta: [
+        when,
+        `Treneris: ${c.name}`,
+        levels.find((l) => l.id === s.level)?.label ?? '',
+        full ? 'Vietų nėra (demo)' : `Liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])} (demo)`,
+        ...(single ? [`Vienkartinė treniruotė ${single.price} € (demo kaina)`] : []),
+      ].filter(Boolean),
       note: full
-        ? 'Treniruotė pilna. Jei kas nors atšauks registraciją, parašysime el. paštu.'
-        : 'Tai užklausa, ne patvirtinta rezervacija. Vietą patvirtinsime el. paštu.',
+        ? 'Treniruotė pilna. Įrašysime tave į laukiančiųjų sąrašą. Jei kas nors atšauks registraciją, parašysime el. paštu – vieta tavo tik gavus tokį laišką.'
+        : 'Tai užklausa, ne rezervacija. Vieta patvirtinama tik tada, kai studija atsako el. laišku. Iki tol ji tau neužrezervuota.',
       subject: `${full ? 'Laukiančiųjų sąrašas' : 'Registracija'}: ${f.name}, ${when}`,
       details: `Treniruotė: ${f.name}${s.focus ? ` (${s.focus})` : ''}\nLaikas: ${when}\nTreneris: ${c.name}`,
       commentHint: 'Pvz., ar tai pirmoji tavo treniruotė, traumos, į ką atkreipti dėmesį',
@@ -82,7 +90,7 @@ const formTemplate = (ctx: RegContext): string => {
       <ul class="reg__meta">${d.meta.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
     </div>
     <p class="reg__note">${esc(d.note)}</p>
-    ${isDemoMode() ? `<p class="reg__demo" role="note"><strong>Demo režimas.</strong> Formos siuntimo paslauga neprijungta — užklausa nebus išsiųsta automatiškai, bet galėsi ją atidaryti el. pašto programoje.</p>` : ''}
+    ${isDemoMode() ? `<p class="reg__demo" role="note"><strong>Demo režimas.</strong> Ši forma niekur nesiunčia duomenų. Paspaudus mygtuką pamatysi, kas įvyko, ir galėsi atsidaryti paruoštą laišką savo el. pašto programoje.</p>` : ''}
     <form class="reg__form" novalidate data-reg-form>
       <div class="field">
         <label for="reg-name">Vardas ir pavardė <span aria-hidden="true">*</span></label>
@@ -136,10 +144,11 @@ const resultTemplate = (r: SubmitResult): string => {
     <div class="reg__panel reg__result" role="status">
       <p class="reg__result-mark reg__result-mark--demo" aria-hidden="true">i</p>
       <h2 class="reg__title" id="reg-title" tabindex="-1">Užklausa neišsiųsta — demo režimas</h2>
-      <p>Svetainėje dar neprijungta formų siuntimo paslauga, todėl niekas nebuvo išsiųsta ir vieta nerezervuota.</p>
-      <p>Gali atidaryti iš anksto užpildytą laišką el. pašto programoje (adresas <strong>${esc(studio.email)}</strong> yra pavyzdinis).</p>
+      <p>Formos siuntimo paslauga neprijungta: studija tavo užklausos negavo, vieta nerezervuota ir patvirtinimo laiško nebus.</p>
+      <p>Gali atidaryti paruoštą laišką savo el. pašto programoje. Jis bus tik juodraštis – niekas neišsiunčiama, kol pats nepaspausi „Siųsti“. Adresas <strong>${esc(studio.email)}</strong> yra pavyzdinis, todėl net išsiųstas laiškas niekam nebus pristatytas.</p>
+      <p class="reg__mail-status" aria-live="polite" data-mail-status></p>
       <div class="reg__actions">
-        <a class="btn btn--ink" href="${esc(r.mailto)}">Atidaryti el. laišką</a>
+        <a class="btn btn--ink" href="${esc(r.mailto)}" data-mail-open>Atidaryti el. laišką</a>
         <button class="btn btn--text" type="button" data-reg-close>Uždaryti</button>
       </div>
     </div>`;
@@ -223,6 +232,10 @@ function render(ctx: RegContext) {
     dialog.innerHTML = resultTemplate(result);
     dialog.querySelector<HTMLElement>('#reg-title')?.focus();
     dialog.querySelector('[data-reg-retry]')?.addEventListener('click', () => render(ctx));
+    dialog.querySelector('[data-mail-open]')?.addEventListener('click', () => {
+      const status = dialog.querySelector('[data-mail-status]');
+      if (status) status.textContent = 'Bandėme atidaryti el. pašto programą su paruoštu laišku. Jei ji neatsidarė, tavo įrenginyje gali nebūti nustatytos el. pašto programos. Svetainė nieko neišsiuntė.';
+    });
   });
 
   // The form may already be replaced by a result view (fast submit), so look the field up defensively.

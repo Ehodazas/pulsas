@@ -37,14 +37,10 @@ export const formatsMarkup = () => `
               <dl class="fmt__facts">
                 <div><dt>Kam</dt><dd>${esc(f.forWho)}</dd></div>
                 <div><dt>Treniruotėje</dt><dd>${esc(f.inSession)}</dd></div>
-                <div class="fmt__row">
-                  <div><dt>Intensyvumas</dt><dd>${pillMeter(f.intensity)} <span>${esc(f.intensityLabel)}</span><span class="visually-hidden"> (${f.intensity} iš 5)</span></dd></div>
-                  <div><dt>Trukmė</dt><dd><span class="fmt__dur">${f.duration}</span> min</dd></div>
-                </div>
+                <div class="fmt__half"><dt>Intensyvumas</dt><dd>${pillMeter(f.intensity)} <span>${esc(f.intensityLabel)}</span><span class="visually-hidden"> (${f.intensity} iš 5)</span></dd></div>
+                <div class="fmt__half"><dt>Trukmė</dt><dd><span class="fmt__dur">${f.duration}</span> min</dd></div>
               </dl>
-              <button class="btn btn--accent" type="button" data-fmt-schedule="${f.id}">
-                ${esc(f.name)} tvarkaraštis <span class="btn__arrow" aria-hidden="true">→</span>
-              </button>
+              <a class="btn btn--accent" href="./?format=${f.id}#tvarkarastis" data-fmt-schedule="${f.id}">${esc(f.name)} tvarkaraštis</a>
             </div>
           </article>`,
         )
@@ -135,36 +131,98 @@ export const footerRhythmMarkup = () => `
     <span class="wk__legend-note">Savaitės ritmas: kiekviena kapsulė — viena treniruotė, aukštis — iliustracinis intensyvumas.</span>
   </p>`;
 
+/** Vertices of the same pulse line as wavePath(), as [x, y] pairs (x always increases). */
+export function wavePoints(beats: [number, number][]): [number, number][] {
+  const rise = 7;
+  const fall = 10;
+  const back = 6;
+  const unit = 22;
+  const lead = 30;
+  const body = beats.reduce((sum, [, gap]) => sum + rise + fall + back + gap * unit, 0);
+  const scale = (W - lead * 2) / body;
+  let x = lead;
+  const pts: [number, number][] = [[0, BASE], [lead, BASE]];
+  for (const [h, gap] of beats) {
+    const amp = h * (BASE - 8);
+    x += rise * scale;
+    pts.push([x, BASE - amp]);
+    x += fall * scale;
+    pts.push([x, BASE + amp * 0.32]);
+    x += back * scale;
+    pts.push([x, BASE]);
+    x += gap * unit * scale;
+    if (gap > 0) pts.push([x, BASE]);
+  }
+  pts.push([W, BASE]);
+  return pts;
+}
+
+/** The line resampled at RHYTHM_SAMPLES evenly spaced x positions, so any two formats can be morphed point by point. */
+export const RHYTHM_SAMPLES = 301;
+export function sampleWave(beats: [number, number][]): number[] {
+  const pts = wavePoints(beats);
+  const out: number[] = [];
+  let j = 0;
+  for (let i = 0; i < RHYTHM_SAMPLES; i++) {
+    const x = (i / (RHYTHM_SAMPLES - 1)) * W;
+    while (j < pts.length - 2 && pts[j + 1][0] < x) j++;
+    const [x0, y0] = pts[j];
+    const [x1, y1] = pts[j + 1];
+    out.push(x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
+  }
+  return out;
+}
+
+export const samplesToPath = (ys: number[]): string =>
+  ys.map((y, i) => `${i ? 'L' : 'M'}${((i / (RHYTHM_SAMPLES - 1)) * W).toFixed(1)} ${y.toFixed(1)}`).join('');
+
+/** Formats from calmest to most intense: the order of the rhythm-scale switch. */
+export const rhythmOrder = () => [...formats].sort((a, b) => a.intensity - b.intensity || a.duration - b.duration);
+
+/** Text block under the line for one format (also used at runtime when the switch changes). */
+export const rhythmInfoMarkup = (f: TrainingFormat) => `
+      <p class="rhythm__say"><strong>${esc(f.name)}:</strong> ${esc(f.rhythm.tempo.toLowerCase())} tempas. ${esc(f.rhythm.structure)}.</p>
+      <dl class="rhythm__facts">
+        <div><dt>Intensyvumas</dt><dd>${pillMeter(f.intensity)}${calmness[f.intensity]}</dd></div>
+        <div><dt>Trukmė</dt><dd>${f.duration} min</dd></div>
+        <div><dt>Grupė</dt><dd>iki ${groupSize(f.id)} žmonių</dd></div>
+        <div><dt>Pradedantiesiems</dt><dd>${esc(f.rhythm.beginners)}</dd></div>
+      </dl>
+      <button class="btn btn--ghost btn--sm rhythm__go" type="button" data-rhythm-go="${f.id}">${esc(f.name)} tvarkaraštyje</button>`;
+
 export const rhythmMarkup = () => {
-  const ordered = [...formats].sort((a, b) => a.intensity - b.intensity || a.duration - b.duration);
+  const ordered = rhythmOrder();
+  const first = ordered[0];
   return `
     <div class="rhythm__head">
-      <p class="eyebrow">Ritmo skalė</p>
-      <h3 class="rhythm__title" id="rhythm-title">Kiek tai intensyvu? <span>Pažiūrėk į ritmą.</span></h3>
-      <p class="rhythm__note">Linija rodo treniruotės struktūrą — kada dirbama, kada atsikvepiama. Tai iliustracija, ne pulso ar kitų rodiklių matavimas.</p>
+      <h2 class="display-2" id="rhythm-title">Ritmo skalė</h2>
+      <p class="rhythm__note">Pasirink formatą ir pamatysi, kaip keičiasi treniruotės ritmas: kada dirbama, kada atsikvepiama. Tai iliustracija, ne pulso matavimas.</p>
     </div>
-    <ol class="rhythm__list">
+    <div class="rhythm__tabs" role="group" aria-label="Treniruotės formatas" data-rhythm-tabs>
       ${ordered
-        .map(
-          (f) => `<li class="rhythm__row" data-rhythm-row="${f.id}" data-level="${f.intensity}">
-            <p class="rhythm__name"><span class="rhythm__fmt">${esc(f.name)}</span><span class="rhythm__lvl">${pillMeter(f.intensity)}${calmness[f.intensity]} · ${f.duration} min</span></p>
-            <svg class="rhythm__wave" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path class="rhythm__base" d="M0 ${BASE}H${W}" />
-              <path class="rhythm__line" pathLength="1" d="${wavePath(f.rhythm.beats)}" />
-            </svg>
-            <dl class="rhythm__facts">
-              <div><dt>Tempas</dt><dd>${esc(f.rhythm.tempo)}</dd></div>
-              <div><dt>Struktūra</dt><dd>${esc(f.rhythm.structure)}</dd></div>
-              <div><dt>Grupė</dt><dd>iki ${groupSize(f.id)} žmonių</dd></div>
-              <div><dt>Pradedantiesiems</dt><dd>${esc(f.rhythm.beginners)}</dd></div>
-            </dl>
-            <button class="rhythm__go" type="button" data-rhythm-go="${f.id}" aria-label="${esc(f.name)}: rodyti tvarkaraštį">
-              Tvarkaraštis <span aria-hidden="true">→</span>
-            </button>
-          </li>`,
-        )
+        .map((f, i) => `<button class="rhythm__tab" type="button" data-rhythm-pick="${f.id}" aria-pressed="${i === 0}">${esc(f.name)}</button>`)
         .join('')}
-    </ol>`;
+    </div>
+    <div class="rhythm__stage">
+      <svg class="rhythm__wave" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="rhythm__base" d="M0 ${BASE}H${W}" />
+        <path class="rhythm__line" d="${samplesToPath(sampleWave(first.rhythm.beats))}" data-rhythm-line />
+      </svg>
+      <span class="rhythm__dot" aria-hidden="true" data-rhythm-dot></span>
+    </div>
+    <div class="rhythm__info" aria-live="polite" data-rhythm-info>${rhythmInfoMarkup(first)}</div>`;
+};
+
+/** Pirmas kartas page: the single-visit offer, read from pricing.ts. */
+export const firstOfferMarkup = () => {
+  const p = plans.find((x) => x.id === 'single');
+  if (!p) return '';
+  return `
+    <h2 class="display-3" id="offer-title">${esc(p.name)}</h2>
+    <p class="first__price"><span class="plan__amount">${p.price}</span><span class="plan__cur">€</span><span class="plan__demo">Demo kaina</span></p>
+    <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p class="first__note">Registracija yra užklausa. Vieta patvirtinama, kai studija atsako el. laišku.</p>
+    <a class="btn btn--accent" href="./#tvarkarastis">Rinktis treniruotę</a>`;
 };
 
 export const coachesMarkup = () =>
@@ -187,9 +245,9 @@ export const coachesMarkup = () =>
           <p class="coach__bio">${esc(c.bio)}</p>
           <ul class="coach__focus">${c.focus.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
           <p class="coach__formats">Veda: ${c.formats.map((f) => esc(formatById(f).name)).join(', ')}</p>
-          <button class="btn btn--outline-light btn--sm" type="button" data-coach-schedule="${c.id}">
-            ${count} ${plural(count, ['treniruotė', 'treniruotės', 'treniruočių'])} per savaitę <span class="btn__arrow" aria-hidden="true">→</span>
-          </button>
+          <a class="btn btn--outline-light btn--sm" href="./?coach=${c.id}&amp;view=week#tvarkarastis" data-coach-schedule="${c.id}">
+            ${count} ${plural(count, ['treniruotė', 'treniruotės', 'treniruočių'])} per savaitę
+          </a>
         </div>
       </article>`;
     })
@@ -205,7 +263,11 @@ export const pricingMarkup = () =>
         </div>
         <p class="plan__price"><span class="plan__amount">${p.price}</span><span class="plan__cur">€</span><span class="plan__unit">${esc(p.unit)}</span><span class="plan__demo">Demo</span></p>
         <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <button class="btn btn--ink plan__cta" type="button" data-plan="${p.id}">${esc(p.cta)} <span class="btn__arrow" aria-hidden="true">→</span></button>
+        ${
+          p.id === 'single'
+            ? '<a class="btn btn--accent plan__cta" href="./#tvarkarastis">Rinktis treniruotę</a>'
+            : `<button class="btn btn--ink plan__cta" type="button" data-plan="${p.id}">${esc(p.cta)}</button>`
+        }
       </article>`,
     )
     .join('');
@@ -235,5 +297,5 @@ export const prerenderTargets: Record<string, () => string> = {
   hours: hoursMarkup,
   faq: faqMarkup,
   ttRhythm: () => weekRhythmSvg({ height: 64, labels: false, cls: 'wk--mini' }),
-  footerRhythm: footerRhythmMarkup,
+  firstOffer: firstOfferMarkup,
 };

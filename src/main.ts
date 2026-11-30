@@ -5,9 +5,19 @@ import { initRegistration } from './sections/registration';
 import { initTimetable } from './sections/timetable';
 import { $, $$, prefersReducedMotion } from './lib/util';
 
+/* ---------- Old one-page anchors keep working after the split into pages ---------- */
+const moved: Record<string, string> = {
+  '#treniruotes': 'treniruotes.html',
+  '#narystes': 'kainos.html',
+  '#treneriai': 'apie.html#treneriai',
+  '#info': 'pirmas-kartas.html',
+};
+const target = moved[location.hash];
+if (target && !document.getElementById(location.hash.slice(1))) location.replace(target);
+
 initRegistration();
 initTimetable();
-initPicker();
+if (document.querySelector('[data-picker]')) initPicker();
 renderFormats();
 renderRhythm();
 renderCoaches();
@@ -50,7 +60,7 @@ document.addEventListener('keydown', (e) => {
 window.matchMedia('(min-width: 1180px)').addEventListener('change', (m) => m.matches && setMenu(false));
 
 /* ---------- Reveal on scroll ---------- */
-const revealEls = $$('[data-reveal], .section-head, .plan, .principle, .arrival__item, .studio__poster, .studio__detail, .rhythm__row, .wk');
+const revealEls = $$('[data-reveal], .section-head, .plan, .principle, .arrival__item, .studio__detail, .wk');
 if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
   revealEls.forEach((el) => el.classList.add('is-in'));
 } else {

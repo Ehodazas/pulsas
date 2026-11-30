@@ -21,7 +21,7 @@ const jobs = [
   { name: 'hero', src: 'functional-medball-coaching.jpg', crop: { left: 440, top: 0, width: 1640, height: 1600 }, widths: [720, 1080] },
   { name: 'hero-m', src: 'functional-medball-coaching.jpg', crop: { left: 380, top: 0, width: 1740, height: 1160 }, widths: [640, 1000, 1400] },
   // Formats: square crops survive both the 4:3 (mobile) and 4:5 (desktop) frames.
-  { name: 'fmt-functional', src: 'functional-medball-coaching.jpg', crop: { left: 520, top: 0, width: 1600, height: 1600 }, widths: [560, 960] },
+  { name: 'fmt-functional', src: 'functional-stations.jpg', crop: { left: 160, top: 0, width: 1800, height: 1800 }, widths: [560, 960] },
   { name: 'fmt-strength', src: 'strength-back-squat.jpg', crop: { left: 560, top: 0, width: 1600, height: 1600 }, widths: [560, 960] },
   { name: 'fmt-hiit', src: 'hiit-jump-ropes.jpg', crop: { left: 990, top: 120, width: 1410, height: 1410 }, widths: [560, 960] },
   { name: 'fmt-mobility', src: 'mobility-floor-stretch.jpg', crop: { left: 700, top: 0, width: 1602, height: 1602 }, widths: [560, 960] },

@@ -16,6 +16,7 @@ interface State {
 
 const state: State = { view: 'day', day: todayIndex(), format: 'all', level: 'all', coach: 'all', onlyFree: false };
 let root: HTMLElement;
+let ready = false;
 
 const levelLabel = (l: Level) => levels.find((x) => x.id === l)?.label ?? l;
 const sorted = [...sessions].sort((a, b) => a.day - b.day || toMinutes(a.start) - toMinutes(b.start));
@@ -51,7 +52,7 @@ const slotHtml = (s: Session, i: number) => {
     </div>
     ${capacityHtml(s)}
     <button class="btn ${full ? 'btn--outline' : 'btn--ink'} btn--sm slot__btn" type="button" data-book="${s.id}"
-      aria-label="${full ? 'Į laukiančiųjų sąrašą' : 'Registruotis'}: ${esc(f.name)}, ${DAYS[s.day]} ${s.start}">
+      aria-label="${full ? 'Laukiančiųjų sąrašas' : 'Registruotis'}: ${esc(f.name)}, ${DAYS[s.day]} ${s.start}">
       ${full ? 'Laukiančiųjų sąrašas' : 'Registruotis'}
     </button>
   </li>`;
@@ -185,8 +186,22 @@ function update(animate = true) {
   }
 }
 
-/** Public API used by hero, formats and coaches sections. */
+/** Links from other pages: ./?format=hiit#tvarkarastis, ./?coach=ieva&view=week#tvarkarastis */
+function readUrl() {
+  const p = new URLSearchParams(location.search);
+  const format = p.get('format');
+  const coach = p.get('coach');
+  const view = p.get('view');
+  const day = Number(p.get('day'));
+  if (format && formats.some((f) => f.id === format)) state.format = format as FormatId;
+  if (coach && coaches.some((c) => c.id === coach)) state.coach = coach as CoachId;
+  if (view === 'week' || view === 'day') state.view = view;
+  if (p.has('day') && day >= 0 && day <= 6) state.day = day;
+}
+
+/** Public API used by the hero card and the rhythm scale. */
 export function setTimetable(partial: Partial<State>, opts: { scroll?: boolean } = {}) {
+  if (!ready) return;
   Object.assign(state, partial);
   update();
   if (opts.scroll) {
@@ -195,7 +210,11 @@ export function setTimetable(partial: Partial<State>, opts: { scroll?: boolean }
 }
 
 export function initTimetable() {
-  root = $('[data-timetable]');
+  const el = document.querySelector<HTMLElement>('[data-timetable]');
+  if (!el) return;
+  root = el;
+  ready = true;
+  readUrl();
   shell();
   update(false);
 

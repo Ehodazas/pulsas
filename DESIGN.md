@@ -67,3 +67,40 @@ No looping motion, no scroll-jacking, nothing waits for an animation to become r
 | Registration from card | opens the existing dialog for that exact session; full session → waitlist | `@booking` |
 | Full timetable link | scrolls to the timetable and selects the shown session's day | `@picker` |
 | Reduced motion | final states shown at once | `@motion` |
+
+## v2.1 (same branch): shorter site, phone-first booking
+
+### Structure
+- **Home** (`index.html`): hero with the booking card, interactive Ritmo skalė, timetable (the one light section), short studio intro, contacts.
+- **Treniruotės** (`treniruotes.html`): format descriptions; each links to the home timetable filtered by format (`./?format=hiit#tvarkarastis`).
+- **Kainos** (`kainos.html`): single visit (15 €, from `pricing.ts`), plans, conditions.
+- **Apie studiją** (`apie.html`): coaches, the room, how to get there; links to Pirmas kartas.
+- **Pirmas kartas** (`pirmas-kartas.html`): the single-visit offer with the short coach talk, what to know before arriving, FAQ.
+- Menu: Treniruotės · Tvarkaraštis · Kainos · Apie studiją. Header and footer come from `partials/` (Vite include plugin); every page is prerendered.
+- Old one-page anchors redirect: `#narystes` → Kainos, `#treniruotes` → Treniruotės, `#treneriai` → Apie studiją, `#info` → Pirmas kartas.
+
+### Hierarchy
+- "Judėk savo ritmu" is the only very large heading (tested). Section titles are plain names (Tvarkaraštis, Treneriai, Kainos) at `display-2` (max 3rem); page titles max 4.4rem.
+
+### First screen (phones)
+- Order: H1 → short lead → pulse line → card → photo. Card: Ryte/Dieną/Vakare, day + time, format, coach, spots, level of that timetable entry, "Vienkartinė 15 € · demo kaina", CTA "Registruotis į treniruotę", links "Visas tvarkaraštis" and "Pirmas kartas?".
+- The whole CTA fits in 360 × 640 and 390 × 844 before and after the web font loads (tested with the font blocked and held back). Font-independence: both H1 lines are `nowrap`, the lead is clamped to two lines, the card body has a fixed height, and a metric-adjusted local fallback ("Archivo Fallback") stands in until Archivo arrives.
+
+### Motion (added)
+| Effect | Purpose | Spec | Reduced motion |
+|---|---|---|---|
+| Ritmo skalė | explanation: tempo differences between formats | one line morphs to the chosen format's rhythm (480 ms), then a dot runs along it once at that format's tempo (Mobility 2.6 s … HIIT 1 s); text explains tempo and structure | final line at once, no dot |
+| Timetable day switch | orientation | highlight slides (280 ms); times fade in with 4 px rise; list start stays in place | instant |
+| Registration sheet | state | phone sheet rises from below; focus returns to the trigger; scroll position kept | no animation |
+
+### Business functionality (added)
+| Feature | Behaviour | Tag |
+|---|---|---|
+| Level + price in card | level from the shown timetable entry; single-visit price from `pricing.ts`, marked demo | `@picker` |
+| Registration text | time, coach, level, price; explains a spot is confirmed only by the studio's e-mail reply; demo result and mail-draft status say exactly what happened | `@booking` |
+| Timetable views | day view by default, week on request, filters kept, URL filters from other pages | `@timetable` |
+| Pages | four pages open and reload directly (also without `.html` on GitHub Pages); old anchors redirect | `@pages` |
+| Accessibility | axe WCAG 2.2 AA: no serious/critical issues on any page | `@a11y` |
+
+### Photo
+- Functional card: `functional-stations.jpg` (Geancarlo Peruzzolo, Pexels 6796964, License: Free) – work stations, no people. The coach photo is now used only in the hero.
