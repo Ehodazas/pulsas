@@ -7,7 +7,7 @@ Neither license grants model or property releases. People and the identities sho
 | File | Used for | Photographer | Source |
 | --- | --- | --- | --- |
 | `hero-video-*.jpg` (poster frames) + `public/video/hero-*.mp4` | Hero video, posters, OG image | Antoni Shkraba | https://www.pexels.com/video/4671976/ |
-| `functional-medball-coaching.jpg` | Functional | Julia Larson | https://www.pexels.com/photo/6455800/ |
+| `functional-medball-coaching.jpg` | Functional; v2 hero (`hero-*`) | Julia Larson | https://www.pexels.com/photo/6455800/ |
 | `strength-back-squat.jpg` | Strength | Alora Griffiths | https://unsplash.com/photos/aVrZMPgN_Vg |
 | `hiit-jump-ropes.jpg` | HIIT | cottonbro studio | https://www.pexels.com/photo/4761352/ |
 | `mobility-floor-stretch.jpg` | Mobility | Pavel Danilyuk | https://www.pexels.com/photo/6926037/ |

@@ -17,10 +17,9 @@ const mono = (img) => img.grayscale().linear(1.12, -12);
 
 /** name, source, crop {left, top, width, height}, output widths, treatment */
 const jobs = [
-  // Hero stills = poster frames of the hero video (written by npm run video, already graded there).
-  // Portrait 4:5 for the desktop column, 16:10 for phones (served via <picture>, video plays on top).
-  { name: 'hero', src: 'hero-video-desktop.jpg', crop: { left: 0, top: 0, width: 864, height: 1080 }, widths: [720, 864], raw: true },
-  { name: 'hero-m', src: 'hero-video-mobile.jpg', crop: { left: 0, top: 0, width: 1728, height: 1080 }, widths: [640, 1000, 1400], raw: true },
+  // Hero (v2): coach working alongside a client. Near-square for the desktop column, 3:2 for phones (faces + the exercise).
+  { name: 'hero', src: 'functional-medball-coaching.jpg', crop: { left: 440, top: 0, width: 1640, height: 1600 }, widths: [720, 1080] },
+  { name: 'hero-m', src: 'functional-medball-coaching.jpg', crop: { left: 380, top: 0, width: 1740, height: 1160 }, widths: [640, 1000, 1400] },
   // Formats: square crops survive both the 4:3 (mobile) and 4:5 (desktop) frames.
   { name: 'fmt-functional', src: 'functional-medball-coaching.jpg', crop: { left: 520, top: 0, width: 1600, height: 1600 }, widths: [560, 960] },
   { name: 'fmt-strength', src: 'strength-back-squat.jpg', crop: { left: 560, top: 0, width: 1600, height: 1600 }, widths: [560, 960] },

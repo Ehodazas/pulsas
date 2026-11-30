@@ -1,79 +1,11 @@
-// Data-driven rendering for hero preview, formats, coaches, pricing and practical info.
+// Data-driven rendering for formats, coaches, pricing and practical info.
 
-import { coachById } from '../data/coaches';
-import { formatById } from '../data/formats';
 import { plans, pricingNote } from '../data/pricing';
-import { sessions, spotsLeft, type Session } from '../data/sessions';
 import { studio } from '../data/studio';
-import { $, $$, DAYS, DAYS_ACC, DAYS_SHORT, endTime, esc, plural, todayIndex, toMinutes } from '../lib/util';
+import { $, $$, esc } from '../lib/util';
 import { arrivalMarkup, coachesMarkup, faqMarkup, footerRhythmMarkup, formatsMarkup, hoursMarkup, pricingMarkup, rhythmMarkup, weekRhythmSvg } from './markup';
 import { openRegistration } from './registration';
 import { setTimetable } from './timetable';
-
-/* ---------- Hero: next session + week strip ---------- */
-
-function nextSession(now = new Date()): { s: Session; offset: number } | null {
-  const today = todayIndex(now);
-  const mins = now.getHours() * 60 + now.getMinutes();
-  for (let offset = 0; offset < 8; offset++) {
-    const day = (today + offset) % 7;
-    const list = sessions
-      .filter((s) => s.day === day && spotsLeft(s) > 0 && (offset > 0 || toMinutes(s.start) > mins + 15))
-      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
-    if (list.length) return { s: list[0], offset };
-  }
-  return null;
-}
-
-export function renderNextUp() {
-  const el = $('[data-next-up]');
-  const next = nextSession();
-  const counts = DAYS.map((_, i) => sessions.filter((s) => s.day === i).length);
-  const max = Math.max(...counts);
-  const today = todayIndex();
-
-  let card = '<p class="next-up__empty">Šią savaitę daugiau treniruočių nėra.</p>';
-  if (next) {
-    const { s, offset } = next;
-    const f = formatById(s.format);
-    const left = spotsLeft(s);
-    const when = offset === 0 ? 'Šiandien' : offset === 1 ? 'Rytoj' : DAYS_ACC[s.day][0].toUpperCase() + DAYS_ACC[s.day].slice(1);
-    card = `
-      <p class="next-up__when">${when}, ${s.start}–${endTime(s.start, s.duration)}</p>
-      <p class="next-up__fmt">${esc(f.name)}${s.focus ? ` <span>· ${esc(s.focus)}</span>` : ''}</p>
-      <p class="next-up__meta">${esc(coachById(s.coach).name)} · liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])}</p>
-      <button class="btn btn--ink btn--sm" type="button" data-next-book="${s.id}">Registruotis</button>`;
-  }
-
-  el.innerHTML = `
-    <div class="next-up__head">
-      <h2 class="eyebrow">Artimiausia laisva treniruotė</h2>
-      <span class="next-up__tag">Demo</span>
-    </div>
-    ${card}
-    <div class="week-strip" role="group" aria-label="Treniruotės pagal dienas">
-      ${counts
-        .map(
-          (n, i) => `<button type="button" class="week-strip__day ${i === today ? 'is-today' : ''}" data-strip-day="${i}"
-            aria-label="${DAYS[i]}: ${n} ${plural(n, ['treniruotė', 'treniruotės', 'treniruočių'])}">
-            <span class="week-strip__bar" style="--h:${(n / max).toFixed(2)}"></span>
-            <span class="week-strip__label">${DAYS_SHORT[i]}</span>
-          </button>`,
-        )
-        .join('')}
-    </div>`;
-
-  el.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    const book = t.closest<HTMLElement>('[data-next-book]');
-    const day = t.closest<HTMLElement>('[data-strip-day]');
-    if (book) {
-      const s = sessions.find((x) => x.id === book.dataset.nextBook);
-      if (s) openRegistration({ kind: 'session', session: s }, book);
-    }
-    if (day) setTimetable({ day: Number(day.dataset.stripDay), view: 'day' }, { scroll: true });
-  });
-}
 
 /* ---------- Formats: index list + switching detail panel ---------- */
 

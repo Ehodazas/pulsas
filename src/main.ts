@@ -1,14 +1,13 @@
 import './styles.css';
-import { renderCoaches, renderFormats, renderInfo, renderNextUp, renderPricing, renderRhythm } from './sections/content';
-import { initHeroVideo } from './sections/hero-video';
+import { renderCoaches, renderFormats, renderInfo, renderPricing, renderRhythm } from './sections/content';
+import { initPicker } from './sections/picker';
 import { initRegistration } from './sections/registration';
 import { initTimetable } from './sections/timetable';
 import { $, $$, prefersReducedMotion } from './lib/util';
 
 initRegistration();
-initHeroVideo();
 initTimetable();
-renderNextUp();
+initPicker();
 renderFormats();
 renderRhythm();
 renderCoaches();

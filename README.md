@@ -63,9 +63,13 @@ The coach portraits are stock photos of models standing in for illustrative prof
 
 If an image fails to load, its frame shows a neutral pattern, so the layout does not shift.
 
-## Hero video
+## Hero (v2 branch)
 
-The hero plays a short (7.6 s), muted, looping clip over the poster still: 1.2 MB on desktop (4:5 crop), 0.8 MB on phones (16:10). It is **not loaded** under `prefers-reduced-motion` or the browser's data-saver mode, so those visitors see the still image only. A visible pause button lets anyone stop it (WCAG 2.2.2), and the clip pauses while the hero is off-screen. The clip is labelled as illustrative stock footage. To rebuild it, see `scripts/prepare-video.mjs` (`npm i --no-save ffmpeg-static`, then `npm run video` and `npm run images`).
+The hero shows a still photo of a coach working alongside a client, with a booking card for the nearest upcoming session and a Ryte / Dieną / Vakare switch. The earlier video loop is no longer loaded; `scripts/prepare-video.mjs` and `public/video/` remain only until the v2 merge review. Design decisions and the motion plan are in `DESIGN.md`.
+
+## Tests
+
+`npx playwright test` runs the v2 feature tests (`tests/picker.spec.mjs`) on a 390×844 phone and a 1440×900 desktop against the Vite dev server. `node scripts/qa-v2-capture.mjs` (with `npx vite --port 5199 --host 127.0.0.1` running) writes review screenshots and a short screen recording to `.qa/v2/`.
 
 ## Ritmo skalė
 
