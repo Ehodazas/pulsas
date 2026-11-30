@@ -7,6 +7,7 @@ import { studio } from '../data/studio';
 import { $$, esc, prefersReducedMotion } from '../lib/util';
 import {
   arrivalMarkup,
+  coachStripMarkup,
   coachesMarkup,
   faqMarkup,
   firstOfferMarkup,
@@ -130,18 +131,9 @@ export function renderRhythm() {
 
 export function renderCoaches() {
   const el = q('[data-coaches]');
-  if (!el) return;
-  el.innerHTML = coachesMarkup();
-  el.addEventListener('click', (e) => {
-    const open = (e.target as HTMLElement).closest<HTMLElement>('[data-coach-open]');
-    if (!open) return;
-    const id = open.dataset.coachOpen;
-    $$('.coach', el).forEach((a) => {
-      const on = a.dataset.coach === id;
-      a.classList.toggle('is-open', on);
-      a.querySelector('[data-coach-open]')?.setAttribute('aria-expanded', String(on));
-    });
-  });
+  if (el) el.innerHTML = coachesMarkup();
+  const strip = q('[data-coach-strip]');
+  if (strip) strip.innerHTML = coachStripMarkup();
 }
 
 /* ---------- Pricing (Kainos) ---------- */

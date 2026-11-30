@@ -88,7 +88,7 @@ test.describe('first screen @picker', () => {
     await open(page, MON_16);
     const cardBox = await card(page).boundingBox();
     const photo = await page.locator('.hero__media').boundingBox();
-    if (isPhone(testInfo)) expect(photo.y).toBeGreaterThan(cardBox.y + cardBox.height);
+    if (page.viewportSize().width < 900) expect(photo.y).toBeGreaterThan(cardBox.y + cardBox.height);
     else expect(photo.x).toBeGreaterThan(cardBox.x + cardBox.width);
   });
 });

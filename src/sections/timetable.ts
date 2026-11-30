@@ -125,12 +125,21 @@ function shell() {
   <div class="tt__panel" id="tt-panel" data-panel></div>`;
 }
 
-function moveIndicator() {
+/** Slides the day highlight; instant on first paint and on resize (no layout animation while the page loads). */
+let placed = false;
+function moveIndicator(instant = false) {
   const tab = root.querySelector<HTMLElement>(`[data-day="${state.day}"]`);
   const ind = root.querySelector<HTMLElement>('[data-indicator]');
   if (!tab || !ind) return;
+  const still = instant || !placed;
+  if (still) ind.style.transition = 'none';
   ind.style.width = `${tab.offsetWidth}px`;
   ind.style.transform = `translateX(${tab.offsetLeft}px)`;
+  if (still) {
+    void ind.offsetWidth;
+    ind.style.transition = '';
+  }
+  placed = true;
 }
 
 function update(animate = true) {
@@ -254,5 +263,5 @@ export function initTimetable() {
     root.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
   });
 
-  new ResizeObserver(() => moveIndicator()).observe($('[data-days]', root));
+  new ResizeObserver(() => moveIndicator(true)).observe($('[data-days]', root));
 }

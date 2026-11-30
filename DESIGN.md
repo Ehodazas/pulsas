@@ -104,3 +104,13 @@ No looping motion, no scroll-jacking, nothing waits for an animation to become r
 
 ### Photo
 - Functional card: `functional-stations.jpg` (Geancarlo Peruzzolo, Pexels 6796964, License: Free) – work stations, no people. The coach photo is now used only in the hero.
+
+## v2.2 (same branch): energy back, one system
+
+- **Hero energy without video:** larger H1 (up to 9.4rem), "ritmu" in coral (the brand word, echoed by the pulse line and the coral medicine balls in the photo), tighter and punchier crop of the coaching photo; on phones and tablets the photo runs edge to edge after the card.
+- **Light vs dark rule:** light sections hold practical decisions (timetable, prices, getting there, FAQ); dark sections show the studio (hero, rhythm, coaches, the room).
+- **Consistency:** coaches are cards in the same family as the hero card (replacing the v1 expanding strips); prices are three cards on ivory, the single visit marked "Pirmam kartui"; footer CTA uses the display type.
+- **Voice from v1, used once each:** "Ne sporto klubas. Treniruočių vieta." (home studio intro), "Keturi formatai. Vienas tikslas – kad grįžtum." (Treniruotės), "Paprastai. Be smulkaus šrifto." (Kainos), "Žmonės, kurie mato tavo judesį." (Treneriai), "Pirmoji treniruotė – arčiau, nei atrodo." (footer).
+- **Home additions kept small:** the first-visit price already sits in the card, so it is not repeated; coaches appear as three small portraits in the studio intro, linking to Apie studiją.
+- **Micro-interactions:** logo pulse redraws once on hover/focus; primary coral buttons give one "beat" ring on press. Both off under reduced motion.
+- **Performance:** the timetable day highlight is placed instantly on load and resize (it used to animate its width from zero while the page loaded); home TBT on Lighthouse mobile went from 1.5 s to 0.7 s.

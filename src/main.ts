@@ -24,6 +24,16 @@ renderCoaches();
 renderPricing();
 renderInfo();
 
+/* ---------- Primary actions: one coral beat on press (styles: .btn--accent.is-beat) ---------- */
+document.addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('.btn--accent');
+  if (!btn || prefersReducedMotion()) return;
+  btn.classList.remove('is-beat');
+  void btn.offsetWidth;
+  btn.classList.add('is-beat');
+  setTimeout(() => btn.classList.remove('is-beat'), 500);
+});
+
 /* ---------- Header state ---------- */
 const header = $('[data-header]');
 const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);

@@ -227,31 +227,36 @@ export const firstOfferMarkup = () => {
 
 export const coachesMarkup = () =>
   coaches
-    .map((c, i) => {
+    .map((c) => {
       const count = sessions.filter((s) => s.coach === c.id).length;
-      return `<article class="coach ${i === 0 ? 'is-open' : ''}" data-coach="${c.id}" aria-labelledby="coach-${c.id}-name">
-        <button class="coach__tab" type="button" data-coach-open="${c.id}" aria-expanded="${i === 0}" aria-controls="coach-${c.id}-body">
-          <span class="coach__tab-name">${esc(c.name)}</span>
-          <span class="coach__tab-role">${esc(c.role)}</span>
-        </button>
-        <figure class="coach__photo">
+      return `<article class="ccard" data-coach="${c.id}" aria-labelledby="coach-${c.id}-name">
+        <figure class="ccard__photo">
           <img src="${imgUrl(`${c.image.base}-${c.image.widths[0]}.webp`)}" srcset="${srcset(c.image.base, c.image.widths)}"
-            sizes="(min-width: 900px) 34vw, 100vw" width="800" height="1067" alt="${esc(c.image.alt)}" loading="lazy" decoding="async" />
+            sizes="(min-width: 900px) 30vw, 100vw" width="800" height="1067" alt="${esc(c.image.alt)}" loading="lazy" decoding="async" />
         </figure>
-        <div class="coach__body" id="coach-${c.id}-body">
-          <p class="eyebrow">${esc(c.role)}</p>
-          <h3 class="coach__name" id="coach-${c.id}-name">${esc(c.name)}</h3>
-          <blockquote class="coach__quote">„${esc(c.quote)}“</blockquote>
-          <p class="coach__bio">${esc(c.bio)}</p>
-          <ul class="coach__focus">${c.focus.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-          <p class="coach__formats">Veda: ${c.formats.map((f) => esc(formatById(f).name)).join(', ')}</p>
-          <a class="btn btn--outline-light btn--sm" href="./?coach=${c.id}&amp;view=week#tvarkarastis" data-coach-schedule="${c.id}">
-            ${count} ${plural(count, ['treniruotė', 'treniruotės', 'treniruočių'])} per savaitę
+        <div class="ccard__body">
+          <p class="ccard__role">${esc(c.role)}</p>
+          <h3 class="ccard__name" id="coach-${c.id}-name">${esc(c.name)}</h3>
+          <blockquote class="ccard__quote">„${esc(c.quote)}“</blockquote>
+          <p class="ccard__bio">${esc(c.bio)}</p>
+          <ul class="ccard__focus">${c.focus.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          <a class="ccard__link" href="./?coach=${c.id}&amp;view=week#tvarkarastis" data-coach-schedule="${c.id}">
+            ${count} ${plural(count, ['treniruotė', 'treniruotės', 'treniruočių'])} per savaitę · ${c.formats.map((f) => esc(formatById(f).name)).join(', ')}
           </a>
         </div>
       </article>`;
     })
     .join('');
+
+/** Home page: a small, quiet hint at the coaches inside the studio intro (links to Apie studiją). */
+export const coachStripMarkup = () => `
+  <ul class="cstrip" aria-label="Treneriai">
+    ${coaches
+      .map(
+        (c) => `<li><img src="${imgUrl(`${c.image.base}-${c.image.widths[0]}.webp`)}" width="480" height="640" alt="" loading="lazy" decoding="async" /><span>${esc(c.name)}</span></li>`,
+      )
+      .join('')}
+  </ul>`;
 
 export const pricingMarkup = () =>
   plans
@@ -298,4 +303,5 @@ export const prerenderTargets: Record<string, () => string> = {
   faq: faqMarkup,
   ttRhythm: () => weekRhythmSvg({ height: 64, labels: false, cls: 'wk--mini' }),
   firstOffer: firstOfferMarkup,
+  coachStrip: coachStripMarkup,
 };

@@ -18,8 +18,9 @@ const mono = (img) => img.grayscale().linear(1.12, -12);
 /** name, source, crop {left, top, width, height}, output widths, treatment */
 const jobs = [
   // Hero (v2): coach working alongside a client. Near-square for the desktop column, 3:2 for phones (faces + the exercise).
-  { name: 'hero', src: 'functional-medball-coaching.jpg', crop: { left: 440, top: 0, width: 1640, height: 1600 }, widths: [720, 1080] },
-  { name: 'hero-m', src: 'functional-medball-coaching.jpg', crop: { left: 380, top: 0, width: 1740, height: 1160 }, widths: [640, 1000, 1400] },
+  // Tighter than v2.0: faces, hands and the two coral/orange balls fill the frame (legs cropped) for more energy.
+  { name: 'hero', src: 'functional-medball-coaching.jpg', crop: { left: 470, top: 40, width: 1440, height: 1420 }, widths: [720, 1080], punch: true },
+  { name: 'hero-m', src: 'functional-medball-coaching.jpg', crop: { left: 430, top: 60, width: 1680, height: 945 }, widths: [640, 1000, 1400], punch: true },
   // Formats: square crops survive both the 4:3 (mobile) and 4:5 (desktop) frames.
   { name: 'fmt-functional', src: 'functional-stations.jpg', crop: { left: 160, top: 0, width: 1800, height: 1800 }, widths: [560, 960] },
   { name: 'fmt-strength', src: 'strength-back-squat.jpg', crop: { left: 560, top: 0, width: 1600, height: 1600 }, widths: [560, 960] },
@@ -37,7 +38,8 @@ const jobs = [
 for (const j of jobs) {
   for (const w of j.widths) {
     let img = sharp(`photos-src/${j.src}`).extract(j.crop).resize({ width: w });
-    if (!j.raw) img = j.mono ? mono(img) : grade(img);
+    if (j.punch) img = img.modulate({ saturation: 0.95 }).linear([1.12, 1.1, 1.06], [-14, -15, -16]); // hero: a little more contrast, balls stay vivid
+    else if (!j.raw) img = j.mono ? mono(img) : grade(img);
     await img.webp({ quality: 76, effort: 5 }).toFile(`${OUT}/${j.name}-${w}.webp`);
   }
   console.log('✓', j.name);

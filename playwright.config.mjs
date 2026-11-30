@@ -17,6 +17,7 @@ export default defineConfig({
   projects: [
     { name: 'phone-360', use: { ...phone, viewport: { width: 360, height: 640 } } },
     { name: 'phone-390', use: { ...phone, viewport: { width: 390, height: 844 } } },
+    { name: 'tablet-768', use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 }, hasTouch: true } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: process.env.BASE_URL

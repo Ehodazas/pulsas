@@ -36,9 +36,11 @@ async function shot(opts, path, name, { full = false, act } = {}) {
 
 await shot(ctxOpts(360, 640, true), '', '01-phone-360x640-first-screen');
 await shot(ctxOpts(390, 844, true), '', '02-phone-390x844-first-screen');
+await shot(ctxOpts(768, 1024, true), '', '03-tablet-768-first-screen');
 await shot(ctxOpts(1440, 900, false), '', '03-desktop-first-screen');
 for (const [path, name] of [['', 'index'], ['treniruotes.html', 'treniruotes'], ['kainos.html', 'kainos'], ['apie.html', 'apie'], ['pirmas-kartas.html', 'pirmas-kartas']]) {
   await shot(ctxOpts(390, 844, true), path, `page-390-${name}`, { full: true });
+  await shot(ctxOpts(768, 1024, true), path, `page-768-${name}`, { full: true });
   await shot(ctxOpts(1440, 900, false), path, `page-1440-${name}`, { full: true });
 }
 await shot(ctxOpts(390, 844, true), '', '04-phone-registration-sheet', {

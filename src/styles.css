@@ -1074,3 +1074,117 @@ main:focus { outline: none; }
   .studio .studio__img { grid-row: 1; height: auto; aspect-ratio: 4 / 3; align-self: start; }
 }
 .faq.section > .btn, .info.section > .btn { justify-self: start; }
+
+/* =========================================================
+   v2.2: energy back, one system across pages
+   Light sections = practical decisions (timetable, prices, getting there, FAQ).
+   Dark sections = the studio itself (hero, rhythm, coaches, the room).
+   ========================================================= */
+
+/* ---------- Hero: bigger type, coral "ritmu", tighter photo ---------- */
+.hero__title { font-size: clamp(3.2rem, 15.5vw, 9.4rem); line-height: 0.84; }
+.hero__accent { color: var(--accent); }
+.hero__media img { object-position: 50% 30%; }
+@media (max-width: 899px) {
+  /* Phones and tablets: the photo runs edge to edge after the card, like a strip torn from the room. */
+  .hero__media { margin: 24px calc(var(--gutter) * -1) 0; border-radius: 0; aspect-ratio: 16 / 9; }
+  .hero__credit { left: var(--gutter); }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero__main { max-width: 600px; }
+}
+@media (min-width: 900px) {
+  .hero__title { font-size: clamp(5rem, 8.2vw, 9.4rem); }
+  .hero__media { aspect-ratio: 1080 / 1065; }
+}
+
+/* ---------- Micro-interactions tied to the pulse ---------- */
+/* Logo: the pulse redraws once on hover / keyboard focus. */
+.brand__mark path { stroke-dasharray: 60; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .brand:hover .brand__mark path, .brand:focus-visible .brand__mark path { animation: mark-beat 0.5s cubic-bezier(0.3, 0, 0.2, 1); }
+}
+@keyframes mark-beat { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+
+/* Primary actions: a single coral "beat" ring on press (class added in main.ts, removed when done). */
+.btn--accent { position: relative; }
+.btn--accent:active { transform: scale(0.98); }
+.btn--accent.is-beat::after {
+  content: ''; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  animation: btn-beat 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes btn-beat {
+  from { box-shadow: 0 0 0 0 rgba(255, 128, 108, 0.55); }
+  to { box-shadow: 0 0 0 12px rgba(255, 128, 108, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--accent:active { transform: none; }
+  .btn--accent.is-beat::after { animation: none; }
+}
+
+/* ---------- Shared type pieces ---------- */
+.page-claim, .section-claim, .studio-short__claim {
+  font-stretch: 62%; font-weight: 860; text-transform: uppercase; line-height: 0.95;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); color: var(--accent);
+}
+.section-claim { margin-top: 8px; }
+.section-text { max-width: 60ch; color: var(--muted-d); margin: -8px 0 clamp(24px, 3vw, 36px); }
+.site-footer__sub { color: var(--muted-d); margin-top: 8px; }
+.site-footer__title { font-stretch: 62%; font-weight: 860; text-transform: uppercase; line-height: 0.95; font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.8rem); max-width: 22ch; }
+
+/* ---------- Coaches: one card per coach, same family as the hero card ---------- */
+.coaches__row { display: grid; gap: 20px; height: auto; }
+@media (min-width: 768px) { .coaches__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ccard {
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+  border-radius: 16px; background: var(--c-charcoal-2); border: 1px solid var(--c-charcoal-3);
+}
+.ccard__photo { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--c-charcoal-3); }
+.ccard__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .ccard:hover .ccard__photo img { transform: scale(1.03); } }
+.ccard__body { display: grid; gap: 10px; align-content: start; padding: 18px 20px 20px; }
+.ccard__role { font-size: 0.74rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-d); }
+.ccard__name { font-stretch: 62%; font-weight: 860; text-transform: uppercase; line-height: 0.9; font-size: clamp(1.8rem, 1.5rem + 1vw, 2.4rem); }
+.ccard__quote { margin: 0; font-weight: 600; line-height: 1.35; }
+.ccard__bio { color: var(--muted-d); font-size: 0.92rem; }
+.ccard__focus { display: flex; flex-wrap: wrap; gap: 6px; }
+.ccard__focus li { font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--c-charcoal-3); }
+.ccard__link {
+  min-height: 44px; display: inline-flex; align-items: center; margin-top: 4px; font-weight: 700; font-size: 0.9rem;
+  color: var(--c-cream); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.25em;
+}
+.ccard__link:hover { color: var(--accent); }
+
+/* ---------- Home: coaches hint inside the studio intro ---------- */
+.cstrip { display: flex; flex-wrap: wrap; gap: 14px; }
+.cstrip li { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; color: var(--muted-d); }
+.cstrip img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: var(--c-charcoal-3); }
+
+/* ---------- Prices: ivory band, plans as cards, the first visit leads ---------- */
+.pricing { background: var(--c-cream); }
+.pricing .plans { border-top: 0; display: grid; gap: 16px; }
+.pricing .plan {
+  padding: 22px 22px 24px; margin: 0; border: 1px solid var(--line-l); border-radius: 16px; background: var(--c-off);
+}
+.pricing .plan:first-child { border: 2px solid var(--accent-deep); position: relative; }
+.pricing .plan:first-child::before {
+  content: 'Pirmam kartui'; position: absolute; top: -12px; left: 18px; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+}
+.pricing .plan__amount { font-size: clamp(3.4rem, 2.6rem + 3vw, 5rem); }
+.pricing .plan__demo { border-radius: 4px; }
+@media (min-width: 900px) {
+  .pricing .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .pricing .plan { grid-template-columns: 1fr; align-content: start; gap: 16px; padding: 28px; }
+  .pricing .plan:hover { background: #fff; }
+  .pricing .plan__cta { align-self: end; }
+}
+
+/* ---------- The room (Apie studiją) ---------- */
+.studio .principle h3 { font-size: 1.05rem; }
+.studio__detail img { border-radius: 14px; }
+.studio__detail figcaption { color: var(--muted-d); font-size: 0.86rem; margin-top: 10px; }
+
+/* ---------- FAQ + first visit: same card language ---------- */
+.first__offer { border-color: var(--accent); }
+.faq .faq__item summary { min-height: 52px; }
