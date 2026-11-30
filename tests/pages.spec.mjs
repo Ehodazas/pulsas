@@ -7,6 +7,7 @@ const pages = [
   { path: 'kainos.html', h1: 'Kainos' },
   { path: 'apie.html', h1: 'Apie studiją' },
   { path: 'pirmas-kartas.html', h1: 'Pirmas kartas' },
+  { path: 'isbandyk.html', h1: 'Pirma treniruotė nemokamai', noNav: true },
 ];
 
 test.describe('pages @pages', () => {
@@ -21,7 +22,7 @@ test.describe('pages @pages', () => {
       await page.goto(p.path);
       await expect(page.locator('h1')).toHaveText(p.h1);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator(`.site-nav a[aria-current="page"]`)).toHaveCount(1);
+      await expect(page.locator(`.site-nav a[aria-current="page"]`)).toHaveCount(p.noNav ? 0 : 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     });
   }
@@ -76,6 +77,8 @@ test.describe('pages @pages', () => {
 });
 
 test.describe('accessibility @a11y', () => {
+  // Static final state: axe would otherwise measure contrast mid-way through a reveal fade.
+  test.use({ reducedMotion: 'reduce' });
   for (const path of ['', ...pages.map((p) => p.path)]) {
     test(`axe: ${path || 'index'}`, async ({ page }) => {
       await page.goto(path);

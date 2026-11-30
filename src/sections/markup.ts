@@ -226,7 +226,7 @@ export const firstOfferMarkup = () => {
     <p class="first__price"><span class="plan__amount plan__amount--word">Nemokamai</span><span class="plan__demo">Demo pasiūlymas</span></p>
     <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <p class="first__note">${esc(firstVisitTerms)} Registracija yra užklausa: vieta patvirtinama, kai studija atsako el. laišku.</p>
-    <a class="btn btn--accent" href="./#pasirinkti">Rinktis treniruotę</a>`;
+    <a class="btn btn--accent" href="isbandyk.html">Rinktis treniruotę</a>`;
 };
 
 export const coachesMarkup = () =>
@@ -278,7 +278,7 @@ export const pricingMarkup = () =>
         <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         ${
           p.id === 'first'
-            ? '<a class="btn btn--accent plan__cta" href="./#pasirinkti">Rinktis treniruotę</a>'
+            ? '<a class="btn btn--accent plan__cta" href="isbandyk.html">Rinktis treniruotę</a>'
             : `<button class="btn btn--ink plan__cta" type="button" data-plan="${p.id}">${esc(p.cta)}</button>`
         }
       </article>`,
@@ -312,4 +312,39 @@ export const prerenderTargets: Record<string, () => string> = {
   ttRhythm: () => weekRhythmSvg({ height: 64, labels: false, cls: 'wk--mini' }),
   firstOffer: firstOfferMarkup,
   coachStrip: coachStripMarkup,
+  trialChoices: () => trialChoicesMarkup(),
 };
+
+/* ---------- Išbandyk nemokamai: choices (prerendered; results are filled at runtime) ---------- */
+
+export const TRIAL_ANY = 'any';
+/** Formats offered to someone who does not know what to pick: calm to moderate, beginner-friendly. */
+export const TRIAL_GUIDED: TrainingFormat['id'][] = ['mobility', 'functional', 'strength'];
+
+export const trialChoicesMarkup = () => `
+  <div class="trial__step">
+    <h3 class="trial__q" id="trial-q-format">Ką norėtum išbandyti?</h3>
+    <div class="trial__opts" role="group" aria-labelledby="trial-q-format" data-trial-formats>
+      <button class="trial__opt trial__opt--wide" type="button" data-trial-format="${TRIAL_ANY}" aria-pressed="true">
+        <span class="trial__opt-name">Nežinau – parinkite už mane</span>
+        <span class="trial__opt-hint">Treniruotės, tinkančios pradedantiesiems</span>
+      </button>
+      ${rhythmOrder()
+        .map(
+          (f) => `<button class="trial__opt" type="button" data-trial-format="${f.id}" aria-pressed="false">
+        <span class="trial__opt-name">${esc(f.name)}</span>
+        <span class="trial__opt-hint">${esc(f.rhythm.tempo)}</span>
+      </button>`,
+        )
+        .join('')}
+    </div>
+  </div>
+  <div class="trial__step">
+    <h3 class="trial__q" id="trial-q-time">Kada tau patogu?</h3>
+    <div class="trial__opts trial__opts--time" role="group" aria-labelledby="trial-q-time" data-trial-parts>
+      <button class="trial__chip" type="button" data-trial-part="${TRIAL_ANY}" aria-pressed="true">Bet kada</button>
+      <button class="trial__chip" type="button" data-trial-part="ryte" aria-pressed="false">Ryte</button>
+      <button class="trial__chip" type="button" data-trial-part="diena" aria-pressed="false">Dieną</button>
+      <button class="trial__chip" type="button" data-trial-part="vakare" aria-pressed="false">Vakare</button>
+    </div>
+  </div>`;

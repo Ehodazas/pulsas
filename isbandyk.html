@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Išbandyk nemokamai — PULSAS (demo)</title>
+    <meta name="description" content="Pirma PULSAS treniruotė nemokamai: pasirink formatą ir laiką arba leisk parinkti mums, ir užsiregistruok. Demonstracinis projektas." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <header class="trial-head" id="top">
+        <p class="trial-head__price"><span>0 €</span><span class="plan__demo">Demo pasiūlymas</span></p>
+        <h1 class="page-title">Pirma treniruotė nemokamai</h1>
+        <p class="page-lead">Ateik, pabandyk su treneriu šalia ir nuspręsk vėliau.</p>
+        <ul class="trial-head__perks">
+          <li>Trumpas pokalbis su treneriu prieš pradžią</li>
+          <li>Lengvesni pratimų variantai pagal tavo lygį</li>
+          <li>Be įsipareigojimų ir be mokėjimo internetu</li>
+        </ul>
+        <p class="trial-head__terms" data-trial-terms>Vieną kartą vienam žmogui, užsiregistravus iš anksto, į treniruotę su laisvomis vietomis.</p>
+      </header>
+
+      <section class="trial section section--paper" aria-labelledby="trial-title" data-trial>
+        <h2 class="display-3" id="trial-title">Pasirink treniruotę</h2>
+        <div class="trial__choices" data-trial-choices><!--prerender:trialChoices--></div>
+        <p class="trial__note" data-trial-note></p>
+        <ol class="trial__list" data-trial-list aria-label="Artimiausios tinkamos treniruotės">
+          <li class="trial__empty"><a class="link" href="./#tvarkarastis">Tvarkaraštis</a></li>
+        </ol>
+        <p class="visually-hidden" aria-live="polite" data-trial-status></p>
+        <a class="trial__more link" href="./#tvarkarastis" data-trial-more>Kiti laikai tvarkaraštyje</a>
+      </section>
+
+      <section class="trial-expect section" aria-labelledby="expect-title">
+        <h2 class="display-3" id="expect-title">Ko tikėtis</h2>
+        <ol class="trial-expect__list">
+          <li><strong>Prieš</strong> Atvyk 10 min. anksčiau – treneris paklaus apie patirtį ir traumas.</li>
+          <li><strong>Per</strong> 45–60 min. treniruotė grupėje, kiekvienam pratimui – lengvesnis variantas.</li>
+          <li><strong>Po</strong> Nusprendi pats: vienkartinė treniruotė, paketas ar narystė.</li>
+        </ol>
+        <a class="link" href="pirmas-kartas.html">Ką atsinešti ir dažni klausimai →</a>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

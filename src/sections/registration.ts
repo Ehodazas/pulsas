@@ -7,7 +7,8 @@ import { isDemoMode, submitInquiry, type InquiryPayload, type SubmitResult } fro
 import { $, DAYS, endTime, esc, plural } from '../lib/util';
 
 export type RegContext =
-  | { kind: 'session'; session: Session }
+  /** firstFree: opened from the free-first-visit page; the 0 € offer is attached to the inquiry automatically. */
+  | { kind: 'session'; session: Session; firstFree?: boolean }
   | { kind: 'plan'; plan: Plan }
   | { kind: 'question' };
 
@@ -24,6 +25,20 @@ const describe = (ctx: RegContext) => {
     const left = spotsLeft(s);
     const full = left === 0;
     const when = `${DAYS[s.day]}, ${s.start}–${endTime(s.start, s.duration)}`;
+    if (ctx.firstFree && !full) {
+      return {
+        type: 'pirma nemokama treniruotė' as InquiryPayload['type'],
+        title: 'Nemokama pirma treniruotė',
+        label: `${f.name} · 0 €`,
+        heading: s.focus ? `${f.name} · ${s.focus}` : f.name,
+        meta: [when, `Treneris: ${c.name}`, levels.find((l) => l.id === s.level)?.label ?? '', '0 € – pirma treniruotė (demo pasiūlymas)'].filter(Boolean),
+        note: `Nemokamos pirmos treniruotės pasiūlymas pritaikytas automatiškai. ${firstVisitTerms} Tai užklausa: vieta patvirtinama, kai studija atsako el. laišku.`,
+        subject: `Nemokama pirma treniruotė: ${f.name}, ${when}`,
+        details: `Pasiūlymas: pirma treniruotė nemokamai (0 €)\nTreniruotė: ${f.name}${s.focus ? ` (${s.focus})` : ''}\nLaikas: ${when}\nTreneris: ${c.name}`,
+        commentHint: 'Pvz., traumos, ankstesnė patirtis, ko norėtum pasiekti',
+        submit: 'Registruotis nemokamai',
+      };
+    }
     return {
       type: (full ? 'laukiančiųjų sąrašas' : 'treniruotė') as InquiryPayload['type'],
       title: full ? 'Laukiančiųjų sąrašas' : 'Registracijos užklausa',

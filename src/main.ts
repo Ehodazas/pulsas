@@ -3,6 +3,7 @@ import { renderCoaches, renderFormats, renderInfo, renderPricing, renderRhythm }
 import { initPicker } from './sections/picker';
 import { initRegistration } from './sections/registration';
 import { initTimetable } from './sections/timetable';
+import { initTrial } from './sections/trial';
 import { $, $$, prefersReducedMotion } from './lib/util';
 
 /* ---------- Old one-page anchors keep working after the split into pages ---------- */
@@ -26,6 +27,7 @@ renderRhythm();
 renderCoaches();
 renderPricing();
 renderInfo();
+initTrial();
 
 /* ---------- Primary actions: one coral beat on press (styles: .btn--accent.is-beat) ---------- */
 document.addEventListener('click', (e) => {

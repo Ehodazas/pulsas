@@ -3,7 +3,7 @@ import { basename, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /** Every page of the site. Flat .html files keep relative asset paths simple on GitHub Pages subpaths. */
-const pages = ['index', 'treniruotes', 'kainos', 'apie', 'pirmas-kartas'];
+const pages = ['index', 'treniruotes', 'kainos', 'apie', 'pirmas-kartas', 'isbandyk'];
 
 /**
  * Shared header / footer: `<!--include:header-->` is replaced with partials/header.html (dev and build).

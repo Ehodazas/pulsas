@@ -45,3 +45,23 @@ export function findNext(part: DayPart | null, now = new Date(), list: Session[]
   }
   return null;
 }
+
+/**
+ * The next `limit` upcoming sessions that match `accept`, nearest first, across the coming week.
+ * Used by the free-first-visit page (only sessions with free spots are offered there).
+ */
+export function upcoming(accept: (s: Session) => boolean, limit = 3, now = new Date(), list: Session[] = allSessions): NextResult[] {
+  const today = todayIndex(now);
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const out: NextResult[] = [];
+  for (let offset = 0; offset < 8 && out.length < limit; offset++) {
+    const day = (today + offset) % 7;
+    list
+      .filter((s) => s.day === day && accept(s))
+      .filter((s) => offset > 0 || toMinutes(s.start) >= mins + LEAD_MINUTES)
+      .filter((s) => offset < 7 || toMinutes(s.start) < mins + LEAD_MINUTES)
+      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
+      .forEach((s) => out.length < limit && out.push({ session: s, offset }));
+  }
+  return out;
+}

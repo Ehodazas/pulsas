@@ -9,7 +9,7 @@ It is a static site built with Vite and vanilla TypeScript, with no runtime fram
 
 - **Vite 6 + TypeScript.** The production bundle is about 14 kB JS and 9 kB CSS (gzipped).
 - **Build-time prerender** (`scripts/prerender.mjs`). After `vite build`, the same markup builders the app uses at runtime (`src/sections/markup.ts`) fill the formats, rhythm scale, coaches, prices, arrival tips, hours and FAQ into `dist/index.html`. Crawlers and visitors without JS get real content. The timetable stays client-side.
-- **Archivo** (Google Fonts, variable `wdth` + `wght`). One family covers the condensed display type and the readable body text, with full Lithuanian character support.
+- **Archivo** (variable `wdth` + `wght`, SIL Open Font License), self-hosted in `public/fonts` (latin + latin-ext) and preloaded. One family covers the condensed display type and the readable body text, with full Lithuanian character support.
 - The base path is relative (`./`), so the build works under any GitHub Pages subpath without changes.
 
 ## Development
@@ -69,7 +69,7 @@ The hero shows a still photo of a coach working alongside a client, with a booki
 
 ## Pages
 
-Five pages: `index.html` (home), `treniruotes.html`, `kainos.html`, `apie.html`, `pirmas-kartas.html`. The shared header and footer live in `partials/` and are inserted by a small Vite plugin (`vite.config.ts`). `scripts/prerender.mjs` fills the content markers of every built page, so each page works when opened or reloaded directly.
+Six pages: `index.html` (home), `isbandyk.html` (free first visit: choose a session and register), `treniruotes.html`, `kainos.html`, `apie.html`, `pirmas-kartas.html`. The shared header and footer live in `partials/` and are inserted by a small Vite plugin (`vite.config.ts`). `scripts/prerender.mjs` fills the content markers of every built page, so each page works when opened or reloaded directly.
 
 ## Tests
 

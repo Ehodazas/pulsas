@@ -8,7 +8,7 @@ export const FORM_ENDPOINT: string = (import.meta.env.VITE_FORM_ENDPOINT ?? '').
 export const isDemoMode = (): boolean => FORM_ENDPOINT === '';
 
 export interface InquiryPayload {
-  type: 'treniruotė' | 'laukiančiųjų sąrašas' | 'narystė' | 'klausimas';
+  type: 'treniruotė' | 'pirma nemokama treniruotė' | 'laukiančiųjų sąrašas' | 'narystė' | 'klausimas';
   subject: string;
   details: string;
   name: string;

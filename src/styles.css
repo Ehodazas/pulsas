@@ -10,6 +10,18 @@
    Light sections (.is-light) swap the ink/paper tokens, so every component adapts.
    ========================================================= */
 
+/* Archivo variable (wdth 62–125, wght 400–900), self-hosted from public/fonts. License: SIL OFL 1.1. */
+@font-face {
+  font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap;
+  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap;
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* v2: warm graphite + ivory + soft coral (DESIGN.md "Tokens (v2)") */
   --c-charcoal: #202321;
@@ -1282,3 +1294,94 @@ main:focus { outline: none; }
   .site-header__cta { font-stretch: 100%; letter-spacing: 0; padding: 0 11px; }
 }
 @media (max-width: 379px) { .site-header { gap: 6px; } }
+
+/* =========================================================
+   v2.5 Išbandyk nemokamai: one page, offer → choose → register
+   ========================================================= */
+.trial-head {
+  display: grid; gap: 12px; justify-items: start;
+  padding: calc(var(--header-h) + clamp(20px, 4vw, 56px)) max(var(--gutter), calc((100% - var(--maxw)) / 2)) clamp(28px, 4vw, 48px);
+}
+.trial-head__price { display: flex; align-items: center; gap: 10px; }
+.trial-head__price > span:first-child {
+  font-stretch: 62%; font-weight: 860; line-height: 0.85; color: var(--accent);
+  font-size: clamp(4rem, 3rem + 6vw, 7rem);
+}
+.trial-head__perks { display: grid; gap: 8px; margin-top: 4px; }
+.trial-head__perks li { position: relative; padding-left: 26px; font-weight: 600; }
+.trial-head__perks li::before {
+  content: ''; position: absolute; left: 2px; top: 0.35em; width: 12px; height: 7px;
+  border-left: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(-45deg);
+}
+.trial-head__terms { font-size: 0.86rem; color: var(--muted-d); max-width: 52ch; }
+
+.trial { display: grid; gap: 18px; }
+.trial__choices { display: grid; gap: 18px; }
+.trial__step { display: grid; gap: 10px; }
+.trial__q { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-l); }
+.trial__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.trial__opt {
+  display: grid; gap: 2px; align-content: center; text-align: left; min-height: 60px; padding: 10px 14px;
+  border-radius: 12px; border: 1px solid var(--line-l); background: var(--c-off); color: var(--ink);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.trial__opt--wide { grid-column: 1 / -1; }
+.trial__opt-name { font-weight: 750; }
+.trial__opt-hint { font-size: 0.78rem; color: var(--muted-l); }
+.trial__opt:hover { border-color: var(--ink); }
+.trial__opt[aria-pressed='true'] { background: var(--c-charcoal); border-color: var(--c-charcoal); color: var(--c-cream); }
+.trial__opt[aria-pressed='true'] .trial__opt-hint { color: #c9c4ba; }
+.trial__opts--time { display: flex; flex-wrap: wrap; gap: 6px; }
+.trial__chip {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-l); background: var(--c-off);
+  font-weight: 700; font-size: 0.9rem; color: var(--ink); transition: background-color 0.2s, color 0.2s;
+}
+.trial__chip[aria-pressed='true'] { background: var(--c-charcoal); border-color: var(--c-charcoal); color: var(--c-cream); }
+.trial__note { font-size: 0.9rem; color: var(--muted-l); max-width: 62ch; }
+
+.trial__list { display: grid; gap: 10px; min-height: 120px; }
+.trial__slot {
+  display: grid; gap: 4px 14px; padding: 14px 16px; border-radius: 14px; background: var(--c-off); border: 1px solid var(--line-l);
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'when when' 'fmt fmt' 'meta meta' 'btn btn';
+}
+.trial__when { grid-area: when; display: flex; align-items: baseline; gap: 8px; font-weight: 650; }
+.trial__when strong { font-stretch: 62%; font-weight: 860; font-size: 1.9rem; line-height: 1; color: var(--accent-deep); }
+.trial__end { font-size: 0.8rem; color: var(--muted-l); }
+.trial__fmt { grid-area: fmt; font-stretch: 62%; font-weight: 860; font-size: 1.5rem; text-transform: uppercase; line-height: 1; }
+.trial__fmt span { display: block; margin-top: 4px; font-stretch: 100%; font-weight: 500; font-size: 0.84rem; text-transform: none; color: var(--muted-l); }
+.trial__meta { grid-area: meta; font-size: 0.86rem; color: var(--muted-l); }
+.trial__book { grid-area: btn; width: 100%; margin-top: 8px; }
+.trial__empty { padding: 16px; border-radius: 14px; border: 1px dashed var(--line-l); display: grid; gap: 4px; }
+.trial__more { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 650; }
+@media (min-width: 700px) {
+  .trial__opts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .trial__slot { grid-template-areas: 'when btn' 'fmt btn' 'meta btn'; align-items: center; }
+  .trial__book { width: auto; margin: 0; }
+}
+@media (min-width: 1000px) {
+  .trial { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .trial > h2, .trial__choices { grid-column: 1; }
+  .trial__note, .trial__list, .trial__more { grid-column: 2; }
+  .trial > h2 { grid-row: 1; }
+  .trial__choices { grid-row: 2 / span 3; }
+  .trial__note { grid-row: 1; align-self: end; }
+  .trial__list { grid-row: 2; }
+  .trial__more { grid-row: 3; }
+  .trial__opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.trial-expect { display: grid; gap: 16px; justify-items: start; }
+.trial-expect__list { display: grid; gap: 12px; max-width: 64ch; }
+.trial-expect__list li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; color: var(--muted-d); }
+.trial-expect__list strong { color: var(--accent); font-stretch: 62%; font-weight: 860; text-transform: uppercase; font-size: 1.2rem; line-height: 1.2; }
+body:has([data-trial]) .site-footer__cta { display: none; } /* this page already is the offer */
+
+/* Condensed display type everywhere uses the width-matched fallback while Archivo loads (no reflow / CLS on swap). */
+.display-2, .display-3, .page-title, .page-claim, .section-claim, .studio-short__claim, .site-footer__title,
+.plan__amount, .plan__cur, .ccard__name, .fmt__title, .fmt-index__name, .slot__start, .slot__fmt, .trial__fmt,
+.trial__when strong, .trial-head__price > span:first-child, .trial-expect__list strong, .brand__word, .rhythm__title {
+  font-family: 'Archivo', 'Archivo Fallback', sans-serif;
+}
+/* Room for three result cards before the script fills the list (no shift of the content below). */
+.trial__list { min-height: 600px; }
+@media (min-width: 700px) { .trial__list { min-height: 420px; } }

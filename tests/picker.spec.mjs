@@ -43,7 +43,7 @@ test.describe('first screen @picker', () => {
   for (const fonts of ['loaded', 'blocked']) {
     test(`phone: the whole CTA is in the first screen and clickable (web font ${fonts})`, async ({ page }, testInfo) => {
       test.skip(!isPhone(testInfo), 'phone sizes only');
-      if (fonts === 'blocked') await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      if (fonts === 'blocked') await page.route(/archivo-[\w-]+\.woff2/, (r) => r.abort());
       await open(page, MON_16); // Monday 17:30 has a focus line: the tallest card content
       if (fonts === 'loaded') await page.evaluate(() => document.fonts.ready);
       const vh = page.viewportSize().height;
@@ -66,7 +66,7 @@ test.describe('first screen @picker', () => {
     test.skip(!isPhone(testInfo), 'phone sizes only');
     let release;
     const gate = new Promise((r) => (release = r));
-    await page.route(/fonts\.gstatic\.com/, async (r) => {
+    await page.route(/archivo-[\w-]+\.woff2/, async (r) => {
       await gate;
       await r.continue();
     });
@@ -90,36 +90,6 @@ test.describe('first screen @picker', () => {
     const photo = await page.locator('.hero__media').boundingBox();
     if (page.viewportSize().width < 900) expect(photo.y).toBeGreaterThan(cardBox.y + cardBox.height);
     else expect(photo.x).toBeGreaterThan(cardBox.x + cardBox.width);
-  });
-});
-
-test.describe('free first visit CTA @offer', () => {
-  test('header shows "Išbandyti nemokamai" next to the menu and leads to choosing a session', async ({ page }) => {
-    await page.clock.setFixedTime(MON_16);
-    await page.goto('kainos.html');
-    const cta = page.getByTestId('header-cta');
-    await expect(cta).toHaveText('Išbandyti nemokamai');
-    await expect(cta).toBeInViewport({ ratio: 1 });
-    const vw = page.viewportSize().width;
-    const menu = page.locator('[data-menu-toggle]');
-    if (await menu.isVisible()) {
-      const a = await cta.boundingBox();
-      const m = await menu.boundingBox();
-      expect(a.x + a.width).toBeLessThanOrEqual(m.x); // no overlap with the menu button
-      expect(m.x + m.width).toBeLessThanOrEqual(vw);
-    }
-    await cta.click();
-    await expect(page).toHaveURL(/#pasirinkti$/);
-    await expect(page.getByTestId('pick-time')).toBeVisible();
-    await expect(page.getByTestId('pick-book')).toBeInViewport();
-    await page.getByTestId('pick-book').click();
-    await expect(page.locator('dialog[data-register]')).toContainText('Pirma treniruotė nemokamai');
-  });
-
-  test('one header offer: no promo bars or popups', async ({ page }) => {
-    await page.goto('');
-    await expect(page.getByText('Išbandyti nemokamai')).toHaveCount(1);
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
 });
 

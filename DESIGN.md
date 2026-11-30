@@ -128,3 +128,11 @@ No looping motion, no scroll-jacking, nothing waits for an animation to become r
 - **No extra CTAs:** the hero card keeps "Registruotis į treniruotę" (the action for the chosen session) and shows "Pirma treniruotė nemokamai · demo"; the footer keeps "Rinktis treniruotę", now also pointing to the card. No promo bars, no popups.
 - **Registration:** the form shows "Pirma treniruotė nemokamai, vėliau 15 € (demo)" and the conditions; confirmation is still by the studio's e-mail.
 - **Tests:** `@offer` – the header CTA is fully visible and does not overlap the menu at every size, leads to the card and on to the form; only one "Išbandyti nemokamai" on the page.
+
+## v2.5 (same branch): "Išbandyk nemokamai" page
+
+- **Nav CTA** "Išbandyk nemokamai" → `isbandyk.html` (no longer the hero). The footer "Rinktis treniruotę" and the Kainos / Pirmas kartas offer links go there too; on that page the footer CTA is hidden (no duplicate).
+- **Page flow (mobile first, no required steps):** 0 € offer + three benefits + conditions → "Ką norėtum išbandyti?" (default "Nežinau – parinkite už mane" = Mobility, Functional, Strength) + "Kada tau patogu?" (Bet kada / Ryte / Dieną / Vakare) → the next three matching sessions with free spots, never "Pažengusiems" → "Registruotis nemokamai" → existing dialog. A link leads to the full (filtered) timetable instead of repeating it. "Ko tikėtis": three short lines + link to Pirmas kartas.
+- **Registration:** same dialog, context `{ kind: 'session', firstFree: true }` – title "Nemokama pirma treniruotė", "0 € – pirma treniruotė (demo pasiūlymas)", conditions, inquiry type `pirma nemokama treniruotė`. Full sessions fall back to the waitlist flow.
+- **Fonts:** Archivo (SIL OFL) is now self-hosted in `public/fonts` (latin + latin-ext, variable wdth/wght) and preloaded; condensed display type uses the width-matched fallback while it loads. Result: CLS 0 on every page (Kainos had 0.13–0.20 from the late font swap), no third-party font request.
+- Tests: `tests/trial.spec.mjs` (`@offer`).
