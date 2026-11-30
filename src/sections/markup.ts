@@ -4,7 +4,7 @@
 
 import { coaches } from '../data/coaches';
 import { formatById, formats, type TrainingFormat } from '../data/formats';
-import { plans } from '../data/pricing';
+import { firstVisit, firstVisitTerms, plans } from '../data/pricing';
 import { sessions } from '../data/sessions';
 import { arrival, faq, studio } from '../data/studio';
 import { esc, imgUrl, plural, srcset } from '../lib/util';
@@ -217,16 +217,16 @@ export const rhythmMarkup = () => {
     <div class="rhythm__info" aria-live="polite" data-rhythm-info>${rhythmInfoMarkup(first)}</div>`;
 };
 
-/** Pirmas kartas page: the single-visit offer, read from pricing.ts. */
+/** Pirmas kartas page: the free first visit, read from pricing.ts. */
 export const firstOfferMarkup = () => {
-  const p = plans.find((x) => x.id === 'single');
+  const p = firstVisit;
   if (!p) return '';
   return `
     <h2 class="display-3" id="offer-title">${esc(p.name)}</h2>
-    <p class="first__price"><span class="plan__amount">${p.price}</span><span class="plan__cur">€</span><span class="plan__demo">Demo kaina</span></p>
+    <p class="first__price"><span class="plan__amount plan__amount--word">Nemokamai</span><span class="plan__demo">Demo pasiūlymas</span></p>
     <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <p class="first__note">Registracija yra užklausa. Vieta patvirtinama, kai studija atsako el. laišku.</p>
-    <a class="btn btn--accent" href="./#tvarkarastis">Rinktis treniruotę</a>`;
+    <p class="first__note">${esc(firstVisitTerms)} Registracija yra užklausa: vieta patvirtinama, kai studija atsako el. laišku.</p>
+    <a class="btn btn--accent" href="./#pasirinkti">Rinktis treniruotę</a>`;
 };
 
 export const coachesMarkup = () =>
@@ -270,11 +270,15 @@ export const pricingMarkup = () =>
           <h3 class="plan__name" id="plan-${p.id}">${esc(p.name)}</h3>
           <p class="plan__summary">${esc(p.summary)}</p>
         </div>
-        <p class="plan__price"><span class="plan__amount">${p.price}</span><span class="plan__cur">€</span><span class="plan__unit">${esc(p.unit)}</span><span class="plan__demo">Demo</span></p>
+        <p class="plan__price">${
+          p.price === 0
+            ? '<span class="plan__amount plan__amount--word">Nemokamai</span>'
+            : `<span class="plan__amount">${p.price}</span><span class="plan__cur">€</span>`
+        }<span class="plan__unit">${esc(p.unit)}</span><span class="plan__demo">Demo</span></p>
         <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         ${
-          p.id === 'single'
-            ? '<a class="btn btn--accent plan__cta" href="./#tvarkarastis">Rinktis treniruotę</a>'
+          p.id === 'first'
+            ? '<a class="btn btn--accent plan__cta" href="./#pasirinkti">Rinktis treniruotę</a>'
             : `<button class="btn btn--ink plan__cta" type="button" data-plan="${p.id}">${esc(p.cta)}</button>`
         }
       </article>`,

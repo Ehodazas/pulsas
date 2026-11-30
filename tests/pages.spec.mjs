@@ -38,7 +38,9 @@ test.describe('pages @pages', () => {
   test('Kainos shows the single visit, plans and conditions', async ({ page }) => {
     await page.goto('kainos.html');
     await expect(page.locator('.plan')).toHaveCount(3);
-    await expect(page.locator('.plan').first()).toContainText('Vienkartinė treniruotė');
+    await expect(page.locator('.plan').first()).toContainText('Pirma treniruotė');
+    await expect(page.locator('.plan').first()).toContainText('Nemokamai');
+    await expect(page.locator('.terms__list')).toContainText('Pirma treniruotė nemokama');
     await expect(page.locator('.plan').first()).toContainText('Trumpas pokalbis su treneriu');
     await expect(page.locator('#terms-title')).toHaveText('Sąlygos');
   });
@@ -48,7 +50,7 @@ test.describe('pages @pages', () => {
     await page.locator('main a[href="pirmas-kartas.html"]').first().click();
     await expect(page.locator('h1')).toHaveText('Pirmas kartas');
     await expect(page.locator('.faq__item').first()).toBeVisible();
-    await expect(page.locator('[data-first-offer]')).toContainText('15');
+    await expect(page.locator('[data-first-offer]')).toContainText('Nemokamai');
   });
 
   test('GitHub Pages: extensionless addresses and reloads work', async ({ page }) => {

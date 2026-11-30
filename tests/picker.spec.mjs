@@ -25,8 +25,8 @@ test.describe('first screen @picker', () => {
     await expect(card(page)).toContainText('Lukas R.');
     await expect(page.getByTestId('pick-spots')).toHaveText('Liko 3 vietos');
     await expect(page.getByTestId('pick-level')).toHaveText('Pradedantiesiems');
-    await expect(page.getByTestId('pick-offer')).toContainText('Vienkartinė 15 €');
-    await expect(page.getByTestId('pick-offer')).toContainText('demo kaina');
+    await expect(page.getByTestId('pick-offer')).toContainText('Pirma treniruotė nemokamai');
+    await expect(page.getByTestId('pick-offer')).toContainText('demo');
     await expect(page.getByTestId('pick-book')).toHaveText('Registruotis į treniruotę');
     await expect(page.getByTestId('pick-first')).toHaveAttribute('href', 'pirmas-kartas.html');
   });
@@ -90,6 +90,36 @@ test.describe('first screen @picker', () => {
     const photo = await page.locator('.hero__media').boundingBox();
     if (page.viewportSize().width < 900) expect(photo.y).toBeGreaterThan(cardBox.y + cardBox.height);
     else expect(photo.x).toBeGreaterThan(cardBox.x + cardBox.width);
+  });
+});
+
+test.describe('free first visit CTA @offer', () => {
+  test('header shows "Išbandyti nemokamai" next to the menu and leads to choosing a session', async ({ page }) => {
+    await page.clock.setFixedTime(MON_16);
+    await page.goto('kainos.html');
+    const cta = page.getByTestId('header-cta');
+    await expect(cta).toHaveText('Išbandyti nemokamai');
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    const vw = page.viewportSize().width;
+    const menu = page.locator('[data-menu-toggle]');
+    if (await menu.isVisible()) {
+      const a = await cta.boundingBox();
+      const m = await menu.boundingBox();
+      expect(a.x + a.width).toBeLessThanOrEqual(m.x); // no overlap with the menu button
+      expect(m.x + m.width).toBeLessThanOrEqual(vw);
+    }
+    await cta.click();
+    await expect(page).toHaveURL(/#pasirinkti$/);
+    await expect(page.getByTestId('pick-time')).toBeVisible();
+    await expect(page.getByTestId('pick-book')).toBeInViewport();
+    await page.getByTestId('pick-book').click();
+    await expect(page.locator('dialog[data-register]')).toContainText('Pirma treniruotė nemokamai');
+  });
+
+  test('one header offer: no promo bars or popups', async ({ page }) => {
+    await page.goto('');
+    await expect(page.getByText('Išbandyti nemokamai')).toHaveCount(1);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
 });
 
@@ -165,7 +195,7 @@ test.describe('registration @booking', () => {
     await expect(dialog).toContainText('Pirmadienis, 17:30–18:30');
     await expect(dialog).toContainText('Treneris: Lukas R.');
     await expect(dialog).toContainText('Pradedantiesiems');
-    await expect(dialog).toContainText('Vienkartinė treniruotė 15 € (demo kaina)');
+    await expect(dialog).toContainText('Pirma treniruotė nemokamai, vėliau 15 € (demo)');
     await expect(dialog).toContainText('Vieta patvirtinama tik tada, kai studija atsako el. laišku');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();

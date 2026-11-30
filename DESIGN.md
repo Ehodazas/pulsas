@@ -120,3 +120,11 @@ No looping motion, no scroll-jacking, nothing waits for an animation to become r
 - **Performance (Lighthouse mobile, home):** 63–74 → 91–95; TBT 1.5 s → ~0.15 s. Prerendered markup is kept (no second render), the timetable is built on idle (or at once when a link targets it), below-the-fold home sections use `content-visibility: auto`, and the font request no longer includes the italic axis.
 - **Timetable:** each session is a card like the hero card (about 140 px tall on phones instead of 270), coral "Registruotis", rounded level chips, pill-shaped day and view switches; a full session puts the waitlist button on its own row.
 - **Ritmo skalė:** baseline moved to the middle, softened amplitude curve (calm formats stay readable), taller stage on phones, thicker line.
+
+## v2.4 (same branch): free first visit as the main call to action
+
+- **Offer [DEMO]:** "Pirma treniruotė – nemokamai" replaces the 15 € single visit as the first plan (`pricing.ts`, id `first`, `laterPrice: 15`). Conditions (Kainos → Sąlygos): once per person, booked in advance, only into sessions with free spots. Marked as a demo offer wherever it appears.
+- **One header action:** coral "Išbandyti nemokamai" on the right of the navigation (replaces "Registruotis"). Phones: shown next to the menu icon from 340 px (the menu label becomes screen-reader-only on narrow screens; logo slightly smaller). Links to `./#pasirinkti`, the hero booking card, where the visitor picks a time and registers.
+- **No extra CTAs:** the hero card keeps "Registruotis į treniruotę" (the action for the chosen session) and shows "Pirma treniruotė nemokamai · demo"; the footer keeps "Rinktis treniruotę", now also pointing to the card. No promo bars, no popups.
+- **Registration:** the form shows "Pirma treniruotė nemokamai, vėliau 15 € (demo)" and the conditions; confirmation is still by the studio's e-mail.
+- **Tests:** `@offer` – the header CTA is fully visible and does not overlap the menu at every size, leads to the card and on to the form; only one "Išbandyti nemokamai" on the page.

@@ -1,6 +1,6 @@
 import { coachById } from '../data/coaches';
 import { formatById } from '../data/formats';
-import { plans, type Plan } from '../data/pricing';
+import { firstVisit, firstVisitTerms, type Plan } from '../data/pricing';
 import { levels, spotsLeft, type Session } from '../data/sessions';
 import { studio } from '../data/studio';
 import { isDemoMode, submitInquiry, type InquiryPayload, type SubmitResult } from '../lib/submit';
@@ -15,7 +15,6 @@ let dialog: HTMLDialogElement;
 let current: RegContext | null = null;
 let lastTrigger: HTMLElement | null = null;
 
-const single = plans.find((p) => p.id === 'single');
 
 const describe = (ctx: RegContext) => {
   if (ctx.kind === 'session') {
@@ -35,11 +34,11 @@ const describe = (ctx: RegContext) => {
         `Treneris: ${c.name}`,
         levels.find((l) => l.id === s.level)?.label ?? '',
         full ? 'Vietų nėra (demo)' : `Liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])} (demo)`,
-        ...(single ? [`Vienkartinė treniruotė ${single.price} € (demo kaina)`] : []),
+        ...(firstVisit ? [`Pirma treniruotė nemokamai, vėliau ${firstVisit.laterPrice} € (demo)`] : []),
       ].filter(Boolean),
       note: full
         ? 'Treniruotė pilna. Įrašysime tave į laukiančiųjų sąrašą. Jei kas nors atšauks registraciją, parašysime el. paštu – vieta tavo tik gavus tokį laišką.'
-        : 'Tai užklausa, ne rezervacija. Vieta patvirtinama tik tada, kai studija atsako el. laišku. Iki tol ji tau neužrezervuota.',
+        : `Tai užklausa, ne rezervacija. Vieta patvirtinama tik tada, kai studija atsako el. laišku. Iki tol ji tau neužrezervuota. Pirma treniruotė nemokama: ${firstVisitTerms.charAt(0).toLowerCase()}${firstVisitTerms.slice(1)}`,
       subject: `${full ? 'Laukiančiųjų sąrašas' : 'Registracija'}: ${f.name}, ${when}`,
       details: `Treniruotė: ${f.name}${s.focus ? ` (${s.focus})` : ''}\nLaikas: ${when}\nTreneris: ${c.name}`,
       commentHint: 'Pvz., ar tai pirmoji tavo treniruotė, traumos, į ką atkreipti dėmesį',

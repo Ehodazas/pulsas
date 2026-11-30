@@ -4,7 +4,7 @@
 
 import { coachById } from '../data/coaches';
 import { formatById } from '../data/formats';
-import { plans } from '../data/pricing';
+import { firstVisit } from '../data/pricing';
 import { levels, spotsLeft, type Session } from '../data/sessions';
 import { dayParts, findNext, type DayPart, type NextResult } from '../lib/next-session';
 import { $, $$, DAYS_ACC, endTime, esc, plural, prefersReducedMotion } from '../lib/util';
@@ -15,7 +15,6 @@ const dayLabel = (offset: number, day: number) =>
   offset === 0 ? 'Šiandien' : offset === 1 ? 'Rytoj' : DAYS_ACC[day][0].toUpperCase() + DAYS_ACC[day].slice(1);
 
 const levelLabel = (s: Session) => levels.find((l) => l.id === s.level)?.label ?? '';
-const single = plans.find((p) => p.id === 'single');
 const BOOK = 'Registruotis į treniruotę';
 const WAIT = 'Į laukiančiųjų sąrašą';
 
@@ -38,7 +37,7 @@ export function pickBodyHtml(r: NextResult | null, part: DayPart | null): string
     <p class="pick__time" data-testid="pick-time"><span class="pick__start">${s.start}</span><span class="pick__end">–${endTime(s.start, s.duration)}</span></p>
     <p class="pick__name" data-testid="pick-name">${esc(f.name)}${s.focus ? `<span class="pick__focus">${esc(s.focus)}</span>` : ''}</p>
     <p class="pick__meta"><span>${esc(coachById(s.coach).name)}</span><span class="pick__spots ${left === 0 ? 'is-full' : left <= 2 ? 'is-low' : ''}" data-testid="pick-spots">${spotsText(left)}</span></p>
-    <p class="pick__offer" data-testid="pick-offer"><span class="pick__level" data-testid="pick-level">${esc(levelLabel(s))}</span>${single ? `<span>Vienkartinė ${single.price} € <span class="pick__tag">demo kaina</span></span>` : ''}</p>`;
+    <p class="pick__offer" data-testid="pick-offer"><span class="pick__level" data-testid="pick-level">${esc(levelLabel(s))}</span>${firstVisit ? `<span>Pirma treniruotė nemokamai <span class="pick__tag">demo</span></span>` : ''}</p>`;
 }
 
 export function initPicker() {

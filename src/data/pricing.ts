@@ -9,19 +9,23 @@ export interface Plan {
   summary: string;
   includes: string[];
   cta: string;
+  /** First-visit offer only: what a single visit costs afterwards. */
+  laterPrice?: number;
 }
 
 export const pricingNote = 'Kainos pavyzdinės, skirtos demonstracijai.';
 
 export const plans: Plan[] = [
   {
-    id: 'single',
-    name: 'Vienkartinė treniruotė',
-    price: 15,
-    unit: 'už treniruotę',
+    // DEMO offer: the main PULSAS call to action. Conditions are listed on Kainos.
+    id: 'first',
+    name: 'Pirma treniruotė',
+    price: 0,
+    unit: 'vieną kartą',
     summary: 'Ateik, išbandyk, nuspręsk vėliau.',
-    includes: ['Bet kuri grupinė treniruotė', 'Trumpas pokalbis su treneriu prieš pradžią', 'Be įsipareigojimų'],
-    cta: 'Teirautis',
+    includes: ['Bet kuri grupinė treniruotė su laisvomis vietomis', 'Trumpas pokalbis su treneriu prieš pradžią', 'Vėliau vienkartinė treniruotė – 15 €'],
+    cta: 'Rinktis treniruotę',
+    laterPrice: 15,
   },
   {
     id: 'pack-8',
@@ -42,3 +46,8 @@ export const plans: Plan[] = [
     cta: 'Teirautis',
   },
 ];
+
+/** The free first visit (main call to action). */
+export const firstVisit = plans.find((p) => p.id === 'first');
+
+export const firstVisitTerms = 'Vieną kartą vienam žmogui, užsiregistravus iš anksto, į treniruotę su laisvomis vietomis.';
