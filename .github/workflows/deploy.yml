@@ -19,14 +19,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # v2 prototype for review, published under /v2/ (the main site stays at the root)
+      - uses: actions/checkout@v7
+        with:
+          ref: pulsas-v2
+          path: v2-src
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            v2-src/package-lock.json
       - run: npm ci
       - run: npm run build
         env:
           # Set this repository variable in Settings → Secrets and variables → Actions → Variables
+          VITE_FORM_ENDPOINT: ${{ vars.VITE_FORM_ENDPOINT }}
+      - name: Build v2 prototype into dist/v2 (not indexed)
+        working-directory: v2-src
+        run: |
+          npm ci
+          npm run build
+          sed -i 's|<meta charset="UTF-8" />|<meta charset="UTF-8" />\n    <meta name="robots" content="noindex" />|' dist/index.html
+          cp -r dist ../dist/v2
+        env:
           VITE_FORM_ENDPOINT: ${{ vars.VITE_FORM_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v5
         with:
