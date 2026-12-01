@@ -1,6 +1,7 @@
 // Data-driven rendering for the content sections. Each renderer runs only on pages that contain
 // its container, so one entry script serves every page.
 
+import { tx } from '../lib/i18n';
 import { formatById, type FormatId } from '../data/formats';
 import { plans, pricingNote } from '../data/pricing';
 import { studio } from '../data/studio';
@@ -145,7 +146,7 @@ export function renderCoaches() {
 
 export function renderPricing() {
   const note = q('[data-pricing-note]');
-  if (note) note.innerHTML = `<strong>Demo kainos.</strong> ${esc(pricingNote)}`;
+  if (note) note.innerHTML = `<strong>${tx('Demo kainos.', 'Demo prices.')}</strong> ${esc(pricingNote)}`;
   const el = q('[data-pricing]');
   if (!el) return;
   fill(el, pricingMarkup);
@@ -166,7 +167,7 @@ export function renderInfo() {
   const faqEl = q('[data-faq]');
   fill(faqEl, faqMarkup);
 
-  $$('[data-studio-city]').forEach((e) => (e.textContent = `${studio.location.city} · demo vieta`));
+  $$('[data-studio-city]').forEach((e) => (e.textContent = `${studio.location.city} · ${tx('demo vieta', 'demo location')}`));
   $$('[data-studio-location-note]').forEach((e) => (e.textContent = studio.location.note));
   $$('[data-hours]').forEach((e) => fill(e, hoursMarkup));
   $$('[data-hours-note]').forEach((e) => (e.textContent = studio.hoursNote));

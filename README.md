@@ -9,7 +9,7 @@ It is a static site built with Vite and vanilla TypeScript, with no runtime fram
 
 - **Vite 6 + TypeScript.** The production bundle is about 14 kB JS and 9 kB CSS (gzipped).
 - **Build-time prerender** (`scripts/prerender.mjs`). After `vite build`, the same markup builders the app uses at runtime (`src/sections/markup.ts`) fill the formats, rhythm scale, coaches, prices, arrival tips, hours and FAQ into `dist/index.html`. Crawlers and visitors without JS get real content. The timetable stays client-side.
-- **Archivo** (variable `wdth` + `wght`, SIL Open Font License), self-hosted in `public/fonts` (latin + latin-ext) and preloaded. One family covers the condensed display type and the readable body text, with full Lithuanian character support.
+- **Archivo** (variable `wdth` + `wght`, SIL Open Font License), self-hosted as one file subset to Lithuanian + English characters (`scripts/subset-font.mjs`, 64 KB) and preloaded. One family covers the condensed display type and the readable body text, with full Lithuanian character support.
 - The base path is relative (`./`), so the build works under any GitHub Pages subpath without changes.
 
 ## Development
@@ -66,6 +66,10 @@ If an image fails to load, its frame shows a neutral pattern, so the layout does
 ## Hero (v2 branch)
 
 The hero shows a still photo of a coach working alongside a client, with a booking card for the nearest upcoming session and a Ryte / Dieną / Vakare switch. The earlier video loop is no longer loaded; `scripts/prepare-video.mjs` and `public/video/` remain only until the v2 merge review. Design decisions and the motion plan are in `DESIGN.md`.
+
+## Languages
+
+Lithuanian pages sit at the root, English pages in `en/` (`index`, `classes`, `prices`, `about`, `first-visit`, `try-free`). Texts are written in pairs next to each other as `tx('lt', 'en')` (`src/lib/i18n.ts`); data files in `src/data/` follow the same pattern. Header and footer have `partials/*.en.html` versions.
 
 ## Pages
 

@@ -1,4 +1,5 @@
 import './styles.css';
+import { SCHEDULE, tx } from './lib/i18n';
 import { renderCoaches, renderFormats, renderInfo, renderPricing, renderRhythm } from './sections/content';
 import { initPicker } from './sections/picker';
 import { initRegistration } from './sections/registration';
@@ -18,7 +19,7 @@ if (target && !document.getElementById(location.hash.slice(1))) location.replace
 
 initRegistration();
 // The timetable sits below the first screen: build it when the browser is idle (or at once when a link asks for it).
-if (location.search || location.hash === '#tvarkarastis') initTimetable();
+if (location.search || location.hash === `#${SCHEDULE}`) initTimetable();
 else if ('requestIdleCallback' in window) requestIdleCallback(() => initTimetable(), { timeout: 1200 });
 else setTimeout(initTimetable, 300);
 if (document.querySelector('[data-picker]')) initPicker();
@@ -50,7 +51,7 @@ const toggle = $<HTMLButtonElement>('[data-menu-toggle]');
 const menu = $('[data-mobile-menu]');
 const setMenu = (open: boolean) => {
   toggle.setAttribute('aria-expanded', String(open));
-  $('.menu-toggle__label', toggle).textContent = open ? 'Uždaryti' : 'Meniu';
+  $('.menu-toggle__label', toggle).textContent = open ? tx('Uždaryti', 'Close') : tx('Meniu', 'Menu');
   document.documentElement.classList.toggle('is-locked', open);
   header.classList.toggle('is-menu-open', open);
   if (open) {

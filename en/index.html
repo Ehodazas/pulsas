@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PULSAS — functional training studio in Vilnius (demo)</title>
+    <meta name="description" content="PULSAS is a small functional training studio in Vilnius: Functional, Strength, HIIT and Mobility with a coach, groups of up to 14, a weekly timetable and a free first class. A demo portfolio project." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__inner">
+          <div class="hero__main">
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__line">Move to your</span>
+              <span class="hero__line">own <span class="hero__accent">rhythm</span></span>
+            </h1>
+            <p class="hero__lead">Functional training in small groups in Vilnius. A coach is always by your side.</p>
+
+            <div class="pulse" aria-hidden="true">
+              <svg class="pulse__line" viewBox="0 0 600 40" preserveAspectRatio="none" focusable="false">
+                <path d="M0 26H330l10-4 12 4 14-24 16 38 12-26 8 12H600V40" />
+              </svg>
+              <span class="pulse__dot"></span>
+            </div>
+
+            <div class="pick" id="pasirinkti" tabindex="-1" data-picker data-testid="picker">
+              <h2 class="pick__label" data-pick-label>Next class</h2>
+              <div class="pick__parts" role="group" aria-label="When suits you?" data-pick-parts>
+                <span class="pick__indicator" aria-hidden="true" data-pick-indicator></span>
+              </div>
+              <div class="pick__body" data-pick-body>
+                <p class="pick__nojs">See the timetable below.</p>
+              </div>
+              <button class="btn btn--accent pick__book" type="button" data-pick-book data-testid="pick-book">Book this class</button>
+              <p class="pick__foot">
+                <a class="pick__all" href="#schedule" data-pick-all data-testid="pick-all">Full timetable</a>
+                <a class="pick__first" href="first-visit.html" data-testid="pick-first">First time?</a>
+              </p>
+              <p class="visually-hidden" aria-live="polite" data-pick-status></p>
+            </div>
+          </div>
+
+          <figure class="hero__media">
+            <picture>
+              <source media="(min-width: 900px)" srcset="/img/hero-720.webp 720w, /img/hero-1080.webp 1080w" sizes="46vw" width="1080" height="1065" />
+              <img
+                src="/img/hero-m-800.webp"
+                srcset="/img/hero-m-640.webp 640w, /img/hero-m-800.webp 800w, /img/hero-m-1000.webp 1000w, /img/hero-m-1400.webp 1400w"
+                sizes="100vw"
+                width="1400" height="788"
+                alt="A coach does a medicine ball exercise together with a client and watches her movement"
+                fetchpriority="high" />
+            </picture>
+            <figcaption class="hero__credit">Illustrative photo · not PULSAS coaches</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ RHYTHM SCALE ============ -->
+      <section class="rhythm-sec section" id="rhythm" aria-labelledby="rhythm-title">
+        <div class="rhythm" data-rhythm><!--prerender:rhythm--></div>
+      </section>
+
+      <!-- ============ TIMETABLE ============ -->
+      <section class="timetable section section--paper" id="schedule" aria-labelledby="tt-title">
+        <header class="section-head section-head--split">
+          <div>
+            <h2 class="display-2" id="tt-title">Timetable</h2>
+            <div class="tt__rhythm" data-tt-rhythm><!--prerender:ttRhythm--></div>
+          </div>
+          <p class="demo-note" role="note"><strong>Sample timetable.</strong> Times and spots left are illustrative, not live.</p>
+        </header>
+        <div class="tt" data-timetable></div>
+      </section>
+
+      <!-- ============ STUDIO (short) ============ -->
+      <section class="studio-short section" id="studio" aria-labelledby="studio-title">
+        <img class="studio-short__img" src="/img/studio-wide-800.webp" srcset="/img/studio-wide-800.webp 800w, /img/studio-wide-1400.webp 1400w" sizes="(min-width: 900px) 50vw, 100vw" width="1400" height="933" loading="lazy" decoding="async" alt="An empty strength area: two squat racks, plates and a barbell on rubber flooring" />
+        <div class="studio-short__text">
+          <h2 class="display-2" id="studio-title">Studio</h2>
+          <p class="studio-short__claim">Not a gym. A place to train.</p>
+          <p>A small functional training studio in Vilnius. Groups of up to 14, up to 10 in strength classes. Every class starts on time and has a coach and a plan.</p>
+          <div class="studio-short__coaches" data-coach-strip><!--prerender:coachStrip--></div>
+          <a class="btn btn--ghost" href="about.html">Coaches, the studio and getting here</a>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section class="contacts section" id="contact" aria-labelledby="contacts-title">
+        <h2 class="display-2" id="contacts-title">Contact</h2>
+        <div class="info__facts">
+          <div class="fact">
+            <h3 class="fact__label">Location</h3>
+            <p class="fact__big" data-studio-city>Vilnius · demo location</p>
+            <p class="fact__muted" data-studio-location-note></p>
+          </div>
+          <div class="fact">
+            <h3 class="fact__label">Opening hours</h3>
+            <dl class="hours" data-hours><!--prerender:hours--></dl>
+            <p class="fact__muted" data-hours-note></p>
+          </div>
+          <div class="fact">
+            <h3 class="fact__label">E-mail</h3>
+            <p class="fact__big"><a class="link" data-studio-email-link></a></p>
+            <button class="btn btn--accent btn--sm" type="button" data-question>Ask a question</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>First visit — PULSAS (demo)</title>
+    <meta name="description" content="Your first visit to PULSAS: a free first class with a short chat with the coach, what to bring and frequently asked questions. A demo project." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <header class="page-head" id="top">
+        <h1 class="page-title">First visit</h1>
+        <p class="page-lead">Everything worth knowing before your first class.</p>
+      </header>
+      <section class="first section" aria-labelledby="offer-title">
+        <div class="first__offer" data-first-offer><!--prerender:firstOffer--></div>
+        <div class="first__steps">
+          <h2 class="display-3">Before you come</h2>
+          <ol class="arrival" data-arrival><!--prerender:arrival--></ol>
+        </div>
+      </section>
+      <section class="faq section is-light" id="faq" aria-labelledby="faq-title">
+        <h2 class="display-2" id="faq-title">Frequently asked questions</h2>
+        <div class="faq__list" data-faq><!--prerender:faq--></div>
+        <button class="btn btn--accent btn--sm" type="button" data-question>Ask a question</button>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

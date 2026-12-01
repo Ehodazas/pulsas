@@ -1,15 +1,16 @@
 // Pure lookup of the nearest upcoming session, optionally limited to a part of the day.
 // Kept free of DOM code so tests can call it with any list and any "now".
 
+import { tx } from './i18n';
 import { sessions as allSessions, type Session } from '../data/sessions';
 import { todayIndex, toMinutes } from './util';
 
 export type DayPart = 'ryte' | 'diena' | 'vakare';
 
 export const dayParts: { id: DayPart; label: string; adj: string }[] = [
-  { id: 'ryte', label: 'Ryte', adj: 'rytinė' },
-  { id: 'diena', label: 'Dieną', adj: 'dieninė' },
-  { id: 'vakare', label: 'Vakare', adj: 'vakarinė' },
+  { id: 'ryte', label: tx('Ryte', 'Morning'), adj: tx('rytinė', 'morning') },
+  { id: 'diena', label: tx('Dieną', 'Daytime'), adj: tx('dieninė', 'daytime') },
+  { id: 'vakare', label: tx('Vakare', 'Evening'), adj: tx('vakarinė', 'evening') },
 ];
 
 /** Ryte: before 11:00 · Dieną: 11:00–16:59 · Vakare: from 17:00 */

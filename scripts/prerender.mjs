@@ -1,33 +1,41 @@
-// Build-time prerender: fills the <!--prerender:name--> markers in every built page (dist/*.html)
-// with the same markup the app renders at runtime (src/sections/markup.ts). Crawlers and no-JS
-// visitors get real content, and every page works when opened or reloaded directly.
-// The app then re-renders those containers and attaches its event handlers.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Build-time prerender: fills the <!--prerender:name--> markers in every built page with the same markup the app
+// renders at runtime (src/sections/markup.ts). Lithuanian pages are dist/*.html, English pages dist/en/*.html.
+// Each language gets its own module graph (globalThis.__PULSAS_LANG__ is read by src/lib/i18n.ts at import time).
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 
-const server = await createServer({
-  server: { middlewareMode: true },
-  appType: 'custom',
-  logLevel: 'error',
-  optimizeDeps: { noDiscovery: true, include: [] }, // no dependency pre-bundling needed for SSR of plain modules
-});
-try {
-  const { prerenderTargets } = await server.ssrLoadModule('/src/sections/markup.ts');
-  const pages = readdirSync('dist').filter((f) => f.endsWith('.html'));
-  for (const page of pages) {
-    const file = `dist/${page}`;
-    let html = readFileSync(file, 'utf8');
-    const found = [...html.matchAll(/<!--prerender:(\w+)-->/g)].map((m) => m[1]);
-    for (const name of found) {
-      const build = prerenderTargets[name];
-      if (!build) throw new Error(`Unknown prerender marker in ${file}: ${name}`);
-      // The dev server resolves the base to "/", the production build uses a relative base: keep image URLs relative.
-      html = html.replace(`<!--prerender:${name}-->`, build().replace(/(["\s,])\/img\//g, '$1img/'));
+const LANGS = [
+  { lang: 'lt', dir: 'dist' },
+  { lang: 'en', dir: 'dist/en' },
+];
+
+for (const { lang, dir } of LANGS) {
+  if (!existsSync(dir)) continue;
+  globalThis.__PULSAS_LANG__ = lang;
+  const server = await createServer({
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'error',
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { prerenderTargets } = await server.ssrLoadModule('/src/sections/markup.ts');
+    for (const page of readdirSync(dir).filter((f) => f.endsWith('.html'))) {
+      const file = `${dir}/${page}`;
+      let html = readFileSync(file, 'utf8');
+      if (!html.includes(`<html lang="${lang}"`)) throw new Error(`${file}: expected lang="${lang}"`);
+      const found = [...html.matchAll(/<!--prerender:(\w+)-->/g)].map((m) => m[1]);
+      for (const name of found) {
+        const build = prerenderTargets[name];
+        if (!build) throw new Error(`Unknown prerender marker in ${file}: ${name}`);
+        html = html.replace(`<!--prerender:${name}-->`, build());
+      }
+      if (html.includes('<!--include:') || html.includes('{{')) throw new Error(`Unresolved include or placeholder in ${file}`);
+      writeFileSync(file, html);
+      console.log(`prerender [${lang}]: ${page} – ${found.length} sections`);
     }
-    if (html.includes('<!--include:')) throw new Error(`Unresolved include in ${file}`);
-    writeFileSync(file, html);
-    console.log(`prerender: ${page} – ${found.length} sections`);
+  } finally {
+    await server.close();
   }
-} finally {
-  await server.close();
 }
+delete globalThis.__PULSAS_LANG__;

@@ -1175,7 +1175,7 @@ main:focus { outline: none; }
 }
 .pricing .plan:first-child { border: 2px solid var(--accent-deep); position: relative; }
 .pricing .plan:first-child::before {
-  content: 'Pirmam kartui'; position: absolute; top: -12px; left: 18px; padding: 3px 10px; border-radius: 999px;
+  content: attr(data-badge); position: absolute; top: -12px; left: 18px; padding: 3px 10px; border-radius: 999px;
   background: var(--accent); color: var(--on-accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
 }
 .pricing .plan__amount { font-size: clamp(3.4rem, 2.6rem + 3vw, 5rem); }
@@ -1417,3 +1417,13 @@ body:has([data-trial]) .site-footer__cta { display: none; } /* this page already
 
 /* Less coral competing with the header offer: the card time is ivory; coral stays for "ritmu", the pulse line and actions. */
 .pick__start { color: var(--c-cream); }
+
+/* ---------- Language switch (LT / EN) ---------- */
+.lang-switch {
+  display: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-decoration: none; color: var(--muted-d);
+  border-radius: 999px; transition: color 0.2s;
+}
+.lang-switch:hover { color: var(--c-cream); }
+@media (min-width: 640px) { .lang-switch { display: inline-flex; } }
+.mobile-menu__foot { display: flex; flex-wrap: wrap; gap: 8px 20px; }

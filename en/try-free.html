@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Try it free — PULSAS (demo)</title>
+    <meta name="description" content="Your first PULSAS class is free: pick a format and a time, or let us pick for you, and book. A demo project." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <header class="trial-head" id="top">
+        <p class="trial-head__price"><span>€0</span><span class="plan__demo">Demo offer</span></p>
+        <h1 class="page-title">First class free</h1>
+        <p class="page-lead">Come, try it with a coach by your side, and decide later.</p>
+        <ul class="trial-head__perks">
+          <li>A short chat with the coach before you start</li>
+          <li>Easier exercise options to match your level</li>
+          <li>No commitment and no online payment</li>
+        </ul>
+        <p class="trial-head__terms" data-trial-terms>Once per person, booked in advance, for a class with free spots.</p>
+      </header>
+
+      <section class="trial section section--paper" aria-labelledby="trial-title" data-trial>
+        <h2 class="display-3" id="trial-title">Choose a class</h2>
+        <div class="trial__choices" data-trial-choices><!--prerender:trialChoices--></div>
+        <p class="trial__note" data-trial-note></p>
+        <ol class="trial__list" data-trial-list aria-label="Next matching classes">
+          <li class="trial__empty"><a class="link" href="./#schedule">Timetable</a></li>
+        </ol>
+        <p class="visually-hidden" aria-live="polite" data-trial-status></p>
+        <a class="trial__more link" href="./#schedule" data-trial-more>Other times in the timetable</a>
+      </section>
+
+      <section class="trial-expect section" aria-labelledby="expect-title">
+        <h2 class="display-3" id="expect-title">What to expect</h2>
+        <ol class="trial-expect__list">
+          <li><strong>Before</strong> Arrive 10 minutes early – the coach will ask about your experience and any injuries.</li>
+          <li><strong>During</strong> A 45–60 minute group class with an easier option for every exercise.</li>
+          <li><strong>After</strong> You decide: a single class, a pack or a membership.</li>
+        </ol>
+        <a class="link" href="first-visit.html">What to bring and FAQ →</a>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,6 +1,8 @@
 // DEMO membership prices. Edit amounts and inclusions here — the pricing section and
 // registration dialog both read from this file.
 
+import { tx } from '../lib/i18n';
+
 export interface Plan {
   id: string;
   name: string;
@@ -13,41 +15,41 @@ export interface Plan {
   laterPrice?: number;
 }
 
-export const pricingNote = 'Kainos pavyzdinės, skirtos demonstracijai.';
+export const pricingNote = tx('Kainos pavyzdinės, skirtos demonstracijai.', 'Sample prices for demonstration only.');
 
 export const plans: Plan[] = [
   {
     // DEMO offer: the main PULSAS call to action. Conditions are listed on Kainos.
     id: 'first',
-    name: 'Pirma treniruotė',
+    name: tx('Pirma treniruotė', 'First class'),
     price: 0,
-    unit: 'vieną kartą',
-    summary: 'Ateik, išbandyk, nuspręsk vėliau.',
-    includes: ['Bet kuri grupinė treniruotė su laisvomis vietomis', 'Trumpas pokalbis su treneriu prieš pradžią', 'Vėliau vienkartinė treniruotė – 15 €'],
-    cta: 'Rinktis treniruotę',
+    unit: tx('vieną kartą', 'once'),
+    summary: tx('Ateik, išbandyk, nuspręsk vėliau.', 'Come, try it, decide later.'),
+    includes: [tx('Bet kuri grupinė treniruotė su laisvomis vietomis', 'Any group class with free spots'), tx('Trumpas pokalbis su treneriu prieš pradžią', 'A short chat with the coach before you start'), tx('Vėliau vienkartinė treniruotė – 15 €', 'After that, a single class is €15')],
+    cta: tx('Rinktis treniruotę', 'Choose a class'),
     laterPrice: 15,
   },
   {
     id: 'pack-8',
-    name: '8 treniruočių paketas',
+    name: tx('8 treniruočių paketas', '8-class pack'),
     price: 96,
-    unit: 'galioja 6 savaites',
-    summary: 'Ritmas dviem treniruotėms per savaitę.',
-    includes: ['8 treniruotės bet kuriuo formatu', '12 € už treniruotę', 'Galima pristabdyti ligos atveju*'],
-    cta: 'Teirautis',
+    unit: tx('galioja 6 savaites', 'valid for 6 weeks'),
+    summary: tx('Ritmas dviem treniruotėms per savaitę.', 'A rhythm of two classes a week.'),
+    includes: [tx('8 treniruotės bet kuriuo formatu', '8 classes in any format'), tx('12 € už treniruotę', '€12 per class'), tx('Galima pristabdyti ligos atveju*', 'Can be paused if you are ill*')],
+    cta: tx('Teirautis', 'Enquire'),
   },
   {
     id: 'unlimited',
-    name: 'Neribota narystė',
+    name: tx('Neribota narystė', 'Unlimited membership'),
     price: 79,
-    unit: 'per mėnesį',
-    summary: 'Treniruokis tiek, kiek leidžia savaitė.',
-    includes: ['Visi formatai be apribojimų', 'Registracija iki 14 dienų į priekį*', 'Pradinė technikos konsultacija'],
-    cta: 'Teirautis',
+    unit: tx('per mėnesį', 'per month'),
+    summary: tx('Treniruokis tiek, kiek leidžia savaitė.', 'Train as much as your week allows.'),
+    includes: [tx('Visi formatai be apribojimų', 'All formats, no limits'), tx('Registracija iki 14 dienų į priekį*', 'Book up to 14 days ahead*'), tx('Pradinė technikos konsultacija', 'An initial technique session')],
+    cta: tx('Teirautis', 'Enquire'),
   },
 ];
 
 /** The free first visit (main call to action). */
 export const firstVisit = plans.find((p) => p.id === 'first');
 
-export const firstVisitTerms = 'Vieną kartą vienam žmogui, užsiregistravus iš anksto, į treniruotę su laisvomis vietomis.';
+export const firstVisitTerms = tx('Vieną kartą vienam žmogui, užsiregistravus iš anksto, į treniruotę su laisvomis vietomis.', 'Once per person, booked in advance, for a class with free spots.');

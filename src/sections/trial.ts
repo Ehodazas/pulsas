@@ -1,11 +1,12 @@
 // "Išbandyk nemokamai" page: pick a format (or let us pick) and a part of the day, see the next few
 // matching sessions with free spots, register through the existing dialog with the 0 € offer attached.
 
+import { SCHEDULE, spotsText, tx } from '../lib/i18n';
 import { coachById } from '../data/coaches';
 import { formatById, type FormatId } from '../data/formats';
 import { levels, spotsLeft, type Session } from '../data/sessions';
 import { partOf, upcoming, type DayPart, type NextResult } from '../lib/next-session';
-import { $, $$, DAYS_ACC, endTime, esc, plural, prefersReducedMotion } from '../lib/util';
+import { $, $$, DAYS_ACC, endTime, esc, prefersReducedMotion } from '../lib/util';
 import { TRIAL_ANY, TRIAL_GUIDED, trialChoicesMarkup } from './markup';
 import { openRegistration } from './registration';
 
@@ -13,7 +14,7 @@ type Choice = FormatId | typeof TRIAL_ANY;
 type Part = DayPart | typeof TRIAL_ANY;
 
 const dayLabel = (offset: number, day: number) =>
-  offset === 0 ? 'Šiandien' : offset === 1 ? 'Rytoj' : DAYS_ACC[day][0].toUpperCase() + DAYS_ACC[day].slice(1);
+  offset === 0 ? tx('Šiandien', 'Today') : offset === 1 ? tx('Rytoj', 'Tomorrow') : DAYS_ACC[day][0].toUpperCase() + DAYS_ACC[day].slice(1);
 const levelLabel = (s: Session) => levels.find((l) => l.id === s.level)?.label ?? '';
 
 /** Sessions a newcomer can join for free: free spots and not marked "Pažengusiems". */
@@ -35,9 +36,9 @@ const slotHtml = ({ session: s, offset }: NextResult) => {
   return `<li class="trial__slot">
     <p class="trial__when"><span>${dayLabel(offset, s.day)}</span><strong>${s.start}</strong><span class="trial__end">–${endTime(s.start, s.duration)}</span></p>
     <p class="trial__fmt">${esc(f.name)}${s.focus ? `<span>${esc(s.focus)}</span>` : ''}</p>
-    <p class="trial__meta">${esc(coachById(s.coach).name)} · ${esc(levelLabel(s))} · liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])}</p>
+    <p class="trial__meta">${esc(coachById(s.coach).name)} · ${esc(levelLabel(s))} · ${spotsText(left).toLowerCase()}</p>
     <button class="btn btn--accent btn--sm trial__book" type="button" data-trial-book="${s.id}"
-      aria-label="Registruotis nemokamai: ${esc(f.name)}, ${dayLabel(offset, s.day).toLowerCase()} ${s.start}">Registruotis nemokamai</button>
+      aria-label="${tx('Registruotis nemokamai', 'Book for free')}: ${esc(f.name)}, ${dayLabel(offset, s.day).toLowerCase()} ${s.start}">${tx('Registruotis nemokamai', 'Book for free')}</button>
   </li>`;
 };
 
@@ -61,14 +62,14 @@ export function initTrial() {
 
     note.textContent =
       format === TRIAL_ANY
-        ? 'Parinkome ramesnio ir vidutinio tempo treniruotes – Mobility, Functional ir Strength – visiems lygiams ir pradedantiesiems.'
-        : `${formatById(format).name}: ${formatById(format).rhythm.beginners.toLowerCase()}. Rodome treniruotes visiems lygiams ir pradedantiesiems.`;
+        ? tx('Parinkome ramesnio ir vidutinio tempo treniruotes – Mobility, Functional ir Strength – visiems lygiams ir pradedantiesiems.', 'We picked calmer and moderate classes – Mobility, Functional and Strength – for all levels and beginners.')
+        : `${formatById(format).name}: ${formatById(format).rhythm.beginners.toLowerCase()}. ${tx('Rodome treniruotes visiems lygiams ir pradedantiesiems.', 'Showing classes for all levels and beginners.')}`;
 
     list.innerHTML = found.length
       ? found.map(slotHtml).join('')
-      : `<li class="trial__empty"><p><strong>Artimiausią savaitę tokių laisvų treniruočių nėra.</strong></p><p>Pasirink kitą laiką arba formatą.</p></li>`;
-    more.href = format === TRIAL_ANY ? './#tvarkarastis' : `./?format=${format}#tvarkarastis`;
-    if (announce) status.textContent = found.length ? `Rasta treniruočių: ${found.length}.` : 'Tinkamų treniruočių nerasta.';
+      : `<li class="trial__empty"><p><strong>${tx('Artimiausią savaitę tokių laisvų treniruočių nėra.', 'No such classes with free spots in the coming week.')}</strong></p><p>${tx('Pasirink kitą laiką arba formatą.', 'Pick another time or format.')}</p></li>`;
+    more.href = format === TRIAL_ANY ? `./#${SCHEDULE}` : `./?format=${format}#${SCHEDULE}`;
+    if (announce) status.textContent = found.length ? tx(`Rasta treniruočių: ${found.length}.`, `Classes found: ${found.length}.`) : tx('Tinkamų treniruočių nerasta.', 'No matching classes found.');
 
     if (announce && !prefersReducedMotion()) {
       list.getAnimations().forEach((a) => a.cancel());

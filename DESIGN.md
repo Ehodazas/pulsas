@@ -136,3 +136,9 @@ No looping motion, no scroll-jacking, nothing waits for an animation to become r
 - **Registration:** same dialog, context `{ kind: 'session', firstFree: true }` – title "Nemokama pirma treniruotė", "0 € – pirma treniruotė (demo pasiūlymas)", conditions, inquiry type `pirma nemokama treniruotė`. Full sessions fall back to the waitlist flow.
 - **Fonts:** Archivo (SIL OFL) is now self-hosted in `public/fonts` (latin + latin-ext, variable wdth/wght) and preloaded; condensed display type uses the width-matched fallback while it loads. Result: CLS 0 on every page (Kainos had 0.13–0.20 from the late font swap), no third-party font request.
 - Tests: `tests/trial.spec.mjs` (`@offer`).
+
+## v2.7 (same branch): English version and faster mobile LCP
+
+- **English:** `/en/` with index, classes, prices, about, first-visit, try-free. Every user-facing string sits next to its Lithuanian original as `tx('lt', 'en')` (`src/lib/i18n.ts`); the page language comes from `<html lang>`, and the prerender builds a separate module graph per language (`globalThis.__PULSAS_LANG__`). Shared partials have `.en.html` versions; `{{alt}}` links each page to its counterpart, with `hreflang` alternates. Switch: "EN"/"LT" next to the header CTA from 640 px; in the mobile menu on phones. Inquiry types sent to the studio stay Lithuanian (internal), the visitor-facing text and the e-mail draft follow the page language.
+- **Font:** one Archivo file subset to Lithuanian + English glyphs (`scripts/subset-font.mjs`, 64 KB instead of 176 KB). Lighthouse mobile home: LCP 3.2 s → 2.5 s, performance 89–92 → 96–97.
+- **Tests:** `tests/en.spec.mjs` (`@en`) – English-only text on every EN page, switch both ways, English card, timetable and free-first-class path.

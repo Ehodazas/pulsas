@@ -1,4 +1,5 @@
 import { coaches, coachById, type CoachId } from '../data/coaches';
+import { SCHEDULE, spotsText, tx } from '../lib/i18n';
 import { formats, formatById, type FormatId } from '../data/formats';
 import { levels, sessions, spotsLeft, type Level, type Session } from '../data/sessions';
 import { $, $$, DAYS, DAYS_SHORT, endTime, esc, plural, prefersReducedMotion, todayIndex, toMinutes } from '../lib/util';
@@ -33,10 +34,10 @@ const capacityHtml = (s: Session) => {
   const left = spotsLeft(s);
   const ratio = s.booked / s.capacity;
   const cls = left === 0 ? 'is-full' : left <= 2 ? 'is-low' : '';
-  const text = left === 0 ? 'Vietų nėra' : `Liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])}`;
+  const text = spotsText(left);
   return `<div class="cap ${cls}">
       <span class="cap__bar" aria-hidden="true"><i style="--fill:${ratio.toFixed(2)}"></i></span>
-      <span class="cap__text">${text}<span class="visually-hidden"> iš ${s.capacity}</span></span>
+      <span class="cap__text">${text}<span class="visually-hidden"> ${tx('iš', 'of')} ${s.capacity}</span></span>
     </div>`;
 };
 
@@ -52,8 +53,8 @@ const slotHtml = (s: Session, i: number) => {
     </div>
     ${capacityHtml(s)}
     <button class="btn ${full ? 'btn--outline' : 'btn--accent'} btn--sm slot__btn" type="button" data-book="${s.id}"
-      aria-label="${full ? 'Laukiančiųjų sąrašas' : 'Registruotis'}: ${esc(f.name)}, ${DAYS[s.day]} ${s.start}">
-      ${full ? 'Laukiančiųjų sąrašas' : 'Registruotis'}
+      aria-label="${full ? tx('Laukiančiųjų sąrašas', 'Waitlist') : tx('Registruotis', 'Book')}: ${esc(f.name)}, ${DAYS[s.day]} ${s.start}">
+      ${full ? tx('Laukiančiųjų sąrašas', 'Waitlist') : tx('Registruotis', 'Book')}
     </button>
   </li>`;
 };
@@ -63,7 +64,7 @@ const weekSlotHtml = (s: Session) => {
   const left = spotsLeft(s);
   return `<li>
     <button class="wslot ${left === 0 ? 'is-full' : ''}" type="button" data-book="${s.id}"
-      aria-label="${esc(f.name)}, ${DAYS[s.day]} ${s.start}, ${esc(coachById(s.coach).name)}. ${left === 0 ? 'Vietų nėra' : `Liko ${left} ${plural(left, ['vieta', 'vietos', 'vietų'])}`}">
+      aria-label="${esc(f.name)}, ${DAYS[s.day]} ${s.start}, ${esc(coachById(s.coach).name)}. ${spotsText(left)}">
       <span class="wslot__time">${s.start}</span>
       <span class="wslot__fmt">${esc(f.name)}</span>
       <span class="wslot__meta">${esc(coachById(s.coach).name)} · ${s.duration} min</span>
@@ -75,49 +76,49 @@ const weekSlotHtml = (s: Session) => {
 const emptyHtml = (scope: string) => `
   <div class="tt__empty">
     <p class="tt__empty-title">${scope}</p>
-    <p>Pabandyk kitą dieną arba pakeisk filtrus.</p>
-    ${filtersActive() ? '<button class="btn btn--outline btn--sm" type="button" data-reset>Išvalyti filtrus</button>' : ''}
+    <p>${tx('Pabandyk kitą dieną arba pakeisk filtrus.', 'Try another day or change the filters.')}</p>
+    ${filtersActive() ? '<button class="btn btn--outline btn--sm" type="button" data-reset>' + tx('Išvalyti filtrus', 'Clear filters') + '</button>' : ''}
   </div>`;
 
 function shell() {
   root.innerHTML = `
   <div class="tt__filters">
-    <div class="chips" role="group" aria-label="Treniruotės formatas">
-      <button class="chip" type="button" data-format="all">Visi formatai</button>
+    <div class="chips" role="group" aria-label="${tx('Treniruotės formatas', 'Class format')}">
+      <button class="chip" type="button" data-format="all">${tx('Visi formatai', 'All formats')}</button>
       ${formats.map((f) => `<button class="chip" type="button" data-format="${f.id}">${esc(f.name)}</button>`).join('')}
     </div>
     <div class="tt__selects">
-      <label class="select"><span class="select__label">Lygis</span>
+      <label class="select"><span class="select__label">${tx('Lygis', 'Level')}</span>
         <select data-filter="level">
-          <option value="all">Visi</option>
+          <option value="all">${tx('Visi', 'All')}</option>
           ${levels.map((l) => `<option value="${l.id}">${esc(l.label)}</option>`).join('')}
         </select>
       </label>
-      <label class="select"><span class="select__label">Treneris</span>
+      <label class="select"><span class="select__label">${tx('Treneris', 'Coach')}</span>
         <select data-filter="coach">
-          <option value="all">Visi</option>
+          <option value="all">${tx('Visi', 'All')}</option>
           ${coaches.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
         </select>
       </label>
-      <label class="toggle"><input type="checkbox" data-filter="free" /><span>Tik su laisvomis vietomis</span></label>
-      <button class="btn btn--text btn--sm tt__reset" type="button" data-reset data-reset-bar hidden>Išvalyti filtrus ✕</button>
+      <label class="toggle"><input type="checkbox" data-filter="free" /><span>${tx('Tik su laisvomis vietomis', 'Only classes with free spots')}</span></label>
+      <button class="btn btn--text btn--sm tt__reset" type="button" data-reset data-reset-bar hidden>${tx('Išvalyti filtrus', 'Clear filters')} ✕</button>
     </div>
   </div>
 
   <div class="tt__bar">
-    <div class="days" role="tablist" aria-label="Savaitės diena" data-days>
+    <div class="days" role="tablist" aria-label="${tx('Savaitės diena', 'Day of the week')}" data-days>
       ${DAYS.map(
         (d, i) => `<button class="day" type="button" role="tab" id="tt-tab-${i}" aria-controls="tt-panel" data-day="${i}">
           <span class="day__short" aria-hidden="true">${DAYS_SHORT[i]}</span><span class="day__long">${d}</span>
           <span class="day__count" data-count="${i}"></span>
-          ${i === todayIndex() ? '<span class="day__today">Šiandien</span>' : ''}
+          ${i === todayIndex() ? `<span class="day__today">${tx('Šiandien', 'Today')}</span>` : ''}
         </button>`,
       ).join('')}
       <span class="days__indicator" aria-hidden="true" data-indicator></span>
     </div>
-    <div class="view-switch" role="group" aria-label="Rodinys">
-      <button type="button" data-view="day">Diena</button>
-      <button type="button" data-view="week">Savaitė</button>
+    <div class="view-switch" role="group" aria-label="${tx('Rodinys', 'View')}">
+      <button type="button" data-view="day">${tx('Diena', 'Day')}</button>
+      <button type="button" data-view="week">${tx('Savaitė', 'Week')}</button>
     </div>
   </div>
 
@@ -163,7 +164,7 @@ function update(animate = true) {
     const n = visible.filter((s) => s.day === i).length;
     const count = $(`[data-count="${i}"]`, b);
     count.textContent = String(n);
-    count.setAttribute('aria-label', `${n} ${plural(n, ['treniruotė', 'treniruotės', 'treniruočių'])}`);
+    count.setAttribute('aria-label', `${n} ${plural(n, ['treniruotė', 'treniruotės', 'treniruočių'], ['class', 'classes'])}`);
     b.classList.toggle('is-empty', n === 0);
   });
   moveIndicator();
@@ -175,23 +176,23 @@ function update(animate = true) {
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', `tt-tab-${state.day}`);
     const list = visible.filter((s) => s.day === state.day);
-    status.textContent = `${DAYS[state.day]}: ${list.length} ${plural(list.length, ['treniruotė', 'treniruotės', 'treniruočių'])}`;
+    status.textContent = `${DAYS[state.day]}: ${list.length} ${plural(list.length, ['treniruotė', 'treniruotės', 'treniruočių'], ['class', 'classes'])}`;
     panel.innerHTML = list.length
       ? `<ol class="slots ${animate && !prefersReducedMotion() ? 'is-animated' : ''}">${list.map(slotHtml).join('')}</ol>`
-      : emptyHtml(`${DAYS[state.day]} — pagal pasirinktus filtrus treniruočių nėra.`);
+      : emptyHtml(`${DAYS[state.day]} — ${tx('pagal pasirinktus filtrus treniruočių nėra.', 'no classes match the selected filters.')}`);
   } else {
     panel.removeAttribute('role');
     panel.removeAttribute('aria-labelledby');
-    status.textContent = `Visa savaitė: ${visible.length} ${plural(visible.length, ['treniruotė', 'treniruotės', 'treniruočių'])}`;
+    status.textContent = `${tx('Visa savaitė', 'Whole week')}: ${visible.length} ${plural(visible.length, ['treniruotė', 'treniruotės', 'treniruočių'], ['class', 'classes'])}`;
     panel.innerHTML = visible.length
       ? `<div class="week">${DAYS.map((d, i) => {
           const list = visible.filter((s) => s.day === i);
           return `<section class="week__day ${i === todayIndex() ? 'is-today' : ''}" aria-label="${d}">
-              <h3 class="week__name"><span>${d}</span>${i === todayIndex() ? '<em>Šiandien</em>' : ''}</h3>
+              <h3 class="week__name"><span>${d}</span>${i === todayIndex() ? `<em>${tx('Šiandien', 'Today')}</em>` : ''}</h3>
               ${list.length ? `<ul class="week__list">${list.map(weekSlotHtml).join('')}</ul>` : '<p class="week__none">—</p>'}
             </section>`;
         }).join('')}</div>`
-      : emptyHtml('Pagal pasirinktus filtrus šią savaitę treniruočių nėra.');
+      : emptyHtml(tx('Pagal pasirinktus filtrus šią savaitę treniruočių nėra.', 'No classes this week match the selected filters.'));
   }
 }
 
@@ -215,7 +216,7 @@ export function setTimetable(partial: Partial<State>, opts: { scroll?: boolean }
   Object.assign(state, partial);
   update();
   if (opts.scroll) {
-    document.getElementById('tvarkarastis')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById(SCHEDULE)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 }
 

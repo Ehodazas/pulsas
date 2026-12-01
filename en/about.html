@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About the studio — PULSAS (demo)</title>
+    <meta name="description" content="PULSAS coaches, the studio and how to get here. A demo project: names, photos and the address are illustrative." />
+<!--include:head-->
+  </head>
+  <body>
+<!--include:header-->
+
+    <main id="turinys" tabindex="-1">
+      <header class="page-head" id="top">
+        <h1 class="page-title">About the studio</h1>
+        <p class="page-lead">The coaches, the room and what to know before you come.</p>
+        <p><a class="link" href="first-visit.html">First visit and FAQ →</a></p>
+      </header>
+
+      <section class="coaches section" id="coaches" aria-labelledby="coaches-title">
+        <header class="section-head section-head--split">
+          <div>
+            <h2 class="display-2" id="coaches-title">Coaches</h2>
+            <p class="section-claim">People who see how you move.</p>
+          </div>
+          <p class="demo-note demo-note--dark" role="note">Illustrative profiles – names and photos are for demonstration.</p>
+        </header>
+        <div class="coaches__row" data-coaches><!--prerender:coaches--></div>
+      </section>
+
+      <section class="studio section" id="studio" aria-labelledby="studio-title">
+        <h2 class="display-2" id="studio-title">The studio</h2>
+        <p class="section-text">No queues for machines and nobody training alone with headphones in the corner. Every class starts on time and has a coach and a plan. And afterwards – a chat by the water bottles.</p>
+        <div class="studio__grid">
+          <img class="studio__img" src="/img/studio-wide-800.webp" srcset="/img/studio-wide-800.webp 800w, /img/studio-wide-1400.webp 1400w" sizes="(min-width: 900px) 62vw, 100vw" width="1400" height="933" loading="lazy" decoding="async" alt="An empty strength area: two squat racks, plates and a barbell on rubber flooring" />
+          <div class="studio__principles">
+            <article class="principle">
+              <h3>A coach is always there</h3>
+              <p>Not just demonstrating, but correcting technique. Groups of up to 14, up to 10 in strength classes.</p>
+            </article>
+            <article class="principle">
+              <h3>Every level is welcome</h3>
+              <p>One exercise, several options. Beginners and experienced people train side by side, each at their own pace.</p>
+            </article>
+            <article class="principle">
+              <h3>A plan, not chance</h3>
+              <p>Classes follow weekly cycles so the load builds gradually and the body has time to recover.</p>
+            </article>
+          </div>
+          <figure class="studio__detail">
+            <img src="/img/studio-detail-480.webp" srcset="/img/studio-detail-480.webp 480w, /img/studio-detail-800.webp 800w" sizes="(min-width: 900px) 30vw, 100vw" width="800" height="667" loading="lazy" decoding="async" alt="A row of black kettlebells on the studio floor" />
+            <figcaption>Barbells and plates · Kettlebells · Medicine balls · Rowing and bike machines · Rings and pull-up bar · Mats and rollers</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="info section is-light" id="info" aria-labelledby="info-title">
+        <h2 class="display-2" id="info-title">Getting here</h2>
+        <div class="info__facts">
+          <div class="fact">
+            <h3 class="fact__label">Location</h3>
+            <p class="fact__big" data-studio-city>Vilnius · demo location</p>
+            <p class="fact__muted" data-studio-location-note></p>
+          </div>
+          <div class="fact">
+            <h3 class="fact__label">Opening hours</h3>
+            <dl class="hours" data-hours><!--prerender:hours--></dl>
+            <p class="fact__muted" data-hours-note></p>
+          </div>
+          <div class="fact">
+            <h3 class="fact__label">E-mail</h3>
+            <p class="fact__big"><a class="link" data-studio-email-link></a></p>
+            <button class="btn btn--accent btn--sm" type="button" data-question>Ask a question</button>
+          </div>
+        </div>
+        <a class="btn btn--accent" href="first-visit.html">First visit and FAQ</a>
+      </section>
+    </main>
+
+<!--include:footer-->
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

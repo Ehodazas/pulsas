@@ -2,6 +2,7 @@
 // Used twice: at runtime by content.ts, and at build time by scripts/prerender.mjs,
 // so the shipped index.html already contains the formats, coaches, prices and FAQ for crawlers.
 
+import { SCHEDULE, page, tx } from '../lib/i18n';
 import { coaches } from '../data/coaches';
 import { formatById, formats, type TrainingFormat } from '../data/formats';
 import { firstVisit, firstVisitTerms, plans } from '../data/pricing';
@@ -35,12 +36,12 @@ export const formatsMarkup = () => `
               <h3 class="fmt__title" id="fmt-${f.id}-title">${esc(f.name)} <span>${esc(f.ltName)}</span></h3>
               <p class="fmt__lead">${esc(f.lead)}</p>
               <dl class="fmt__facts">
-                <div><dt>Kam</dt><dd>${esc(f.forWho)}</dd></div>
-                <div><dt>Treniruotėje</dt><dd>${esc(f.inSession)}</dd></div>
-                <div class="fmt__half"><dt>Intensyvumas</dt><dd>${pillMeter(f.intensity)} <span>${esc(f.intensityLabel)}</span><span class="visually-hidden"> (${f.intensity} iš 5)</span></dd></div>
-                <div class="fmt__half"><dt>Trukmė</dt><dd><span class="fmt__dur">${f.duration}</span> min</dd></div>
+                <div><dt>${tx('Kam', 'Who it is for')}</dt><dd>${esc(f.forWho)}</dd></div>
+                <div><dt>${tx('Treniruotėje', 'In class')}</dt><dd>${esc(f.inSession)}</dd></div>
+                <div class="fmt__half"><dt>${tx('Intensyvumas', 'Intensity')}</dt><dd>${pillMeter(f.intensity)} <span>${esc(f.intensityLabel)}</span><span class="visually-hidden"> (${f.intensity} ${tx('iš', 'of')} 5)</span></dd></div>
+                <div class="fmt__half"><dt>${tx('Trukmė', 'Duration')}</dt><dd><span class="fmt__dur">${f.duration}</span> min</dd></div>
               </dl>
-              <a class="btn btn--accent" href="./?format=${f.id}#tvarkarastis" data-fmt-schedule="${f.id}">${esc(f.name)} tvarkaraštis</a>
+              <a class="btn btn--accent" href="${page('home')}?format=${f.id}#${SCHEDULE}" data-fmt-schedule="${f.id}">${tx(`${esc(f.name)} tvarkaraštis`, `${esc(f.name)} timetable`)}</a>
             </div>
           </article>`,
         )
@@ -79,7 +80,7 @@ export function wavePath(beats: [number, number][]): string {
   return pts.join(' ');
 }
 
-const calmness = ['', 'Ramu', 'Lengviau', 'Vidutiniškai', 'Intensyviau', 'Intensyvu'];
+const calmness = tx(['', 'Ramu', 'Lengviau', 'Vidutiniškai', 'Intensyviau', 'Intensyvu'], ['', 'Calm', 'Easier', 'Moderate', 'Harder', 'Intense']);
 
 /* ---------- Savaitės ritmas: the brand motif ----------
    Every session in the sample week is one vertical capsule; its height follows the format's
@@ -89,7 +90,7 @@ const calmness = ['', 'Ramu', 'Lengviau', 'Vidutiniškai', 'Intensyviau', 'Inten
 const pillMeter = (n: number) =>
   `<span class="pills" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-const DAY_LABELS = ['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št', 'Sk'];
+const DAY_LABELS = tx(['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št', 'Sk'], ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']);
 
 export function weekRhythmSvg({ height = 220, labels = true, cls = '' } = {}): string {
   const capW = 16;
@@ -128,7 +129,7 @@ export const footerRhythmMarkup = () => `
     <span><i class="wk__key wk__key--functional"></i>Functional</span>
     <span><i class="wk__key wk__key--strength"></i>Strength</span>
     <span><i class="wk__key wk__key--hiit"></i>HIIT</span>
-    <span class="wk__legend-note">Savaitės ritmas: kiekviena kapsulė — viena treniruotė, aukštis — iliustracinis intensyvumas.</span>
+    <span class="wk__legend-note">${tx('Savaitės ritmas: kiekviena kapsulė — viena treniruotė, aukštis — iliustracinis intensyvumas.', 'Weekly rhythm: each capsule is one class, its height the illustrative intensity.')}</span>
   </p>`;
 
 /** Ritmo skalė geometry: baseline in the middle and a softened amplitude curve, so calm formats still read on a phone. */
@@ -185,24 +186,24 @@ export const rhythmOrder = () => [...formats].sort((a, b) => a.intensity - b.int
 
 /** Text block under the line for one format (also used at runtime when the switch changes). */
 export const rhythmInfoMarkup = (f: TrainingFormat) => `
-      <p class="rhythm__say"><strong>${esc(f.name)}:</strong> ${esc(f.rhythm.tempo.toLowerCase())} tempas. ${esc(f.rhythm.structure)}.</p>
+      <p class="rhythm__say"><strong>${esc(f.name)}:</strong> ${tx(`${esc(f.rhythm.tempo.toLowerCase())} tempas`, `${esc(f.rhythm.tempo.toLowerCase())} pace`)}. ${esc(f.rhythm.structure)}.</p>
       <dl class="rhythm__facts">
-        <div><dt>Intensyvumas</dt><dd>${pillMeter(f.intensity)}${calmness[f.intensity]}</dd></div>
-        <div><dt>Trukmė</dt><dd>${f.duration} min</dd></div>
-        <div><dt>Grupė</dt><dd>iki ${groupSize(f.id)} žmonių</dd></div>
-        <div><dt>Pradedantiesiems</dt><dd>${esc(f.rhythm.beginners)}</dd></div>
+        <div><dt>${tx('Intensyvumas', 'Intensity')}</dt><dd>${pillMeter(f.intensity)}${calmness[f.intensity]}</dd></div>
+        <div><dt>${tx('Trukmė', 'Duration')}</dt><dd>${f.duration} min</dd></div>
+        <div><dt>${tx('Grupė', 'Group')}</dt><dd>${tx(`iki ${groupSize(f.id)} žmonių`, `up to ${groupSize(f.id)} people`)}</dd></div>
+        <div><dt>${tx('Pradedantiesiems', 'Beginners')}</dt><dd>${esc(f.rhythm.beginners)}</dd></div>
       </dl>
-      <button class="btn btn--ghost btn--sm rhythm__go" type="button" data-rhythm-go="${f.id}">${esc(f.name)} tvarkaraštyje</button>`;
+      <button class="btn btn--ghost btn--sm rhythm__go" type="button" data-rhythm-go="${f.id}">${tx(`${esc(f.name)} tvarkaraštyje`, `${esc(f.name)} in the timetable`)}</button>`;
 
 export const rhythmMarkup = () => {
   const ordered = rhythmOrder();
   const first = ordered[0];
   return `
     <div class="rhythm__head">
-      <h2 class="display-2" id="rhythm-title">Ritmo skalė</h2>
-      <p class="rhythm__note">Pasirink formatą ir pamatysi, kaip keičiasi treniruotės ritmas: kada dirbama, kada atsikvepiama. Tai iliustracija, ne pulso matavimas.</p>
+      <h2 class="display-2" id="rhythm-title">${tx('Ritmo skalė', 'Rhythm scale')}</h2>
+      <p class="rhythm__note">${tx('Pasirink formatą ir pamatysi, kaip keičiasi treniruotės ritmas: kada dirbama, kada atsikvepiama. Tai iliustracija, ne pulso matavimas.', 'Pick a format and see how the rhythm of the class changes: when you work and when you catch your breath. An illustration, not a heart-rate measurement.')}</p>
     </div>
-    <div class="rhythm__tabs" role="group" aria-label="Treniruotės formatas" data-rhythm-tabs>
+    <div class="rhythm__tabs" role="group" aria-label="${tx('Treniruotės formatas', 'Class format')}" data-rhythm-tabs>
       ${ordered
         .map((f, i) => `<button class="rhythm__tab" type="button" data-rhythm-pick="${f.id}" aria-pressed="${i === 0}">${esc(f.name)}</button>`)
         .join('')}
@@ -223,10 +224,10 @@ export const firstOfferMarkup = () => {
   if (!p) return '';
   return `
     <h2 class="display-3" id="offer-title">${esc(p.name)}</h2>
-    <p class="first__price"><span class="plan__amount plan__amount--word">Nemokamai</span><span class="plan__demo">Demo pasiūlymas</span></p>
+    <p class="first__price"><span class="plan__amount plan__amount--word">${tx('Nemokamai', 'Free')}</span><span class="plan__demo">${tx('Demo pasiūlymas', 'Demo offer')}</span></p>
     <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <p class="first__note">${esc(firstVisitTerms)} Registracija yra užklausa: vieta patvirtinama, kai studija atsako el. laišku.</p>
-    <a class="btn btn--accent" href="isbandyk.html">Rinktis treniruotę</a>`;
+    <p class="first__note">${esc(firstVisitTerms)} ${tx('Registracija yra užklausa: vieta patvirtinama, kai studija atsako el. laišku.', 'Booking is a request: your spot is confirmed when the studio replies by e-mail.')}</p>
+    <a class="btn btn--accent" href="${page('trial')}">${tx('Rinktis treniruotę', 'Choose a class')}</a>`;
 };
 
 export const coachesMarkup = () =>
@@ -241,11 +242,11 @@ export const coachesMarkup = () =>
         <div class="ccard__body">
           <p class="ccard__role">${esc(c.role)}</p>
           <h3 class="ccard__name" id="coach-${c.id}-name">${esc(c.name)}</h3>
-          <blockquote class="ccard__quote">„${esc(c.quote)}“</blockquote>
+          <blockquote class="ccard__quote">${tx(`„${esc(c.quote)}“`, `“${esc(c.quote)}”`)}</blockquote>
           <p class="ccard__bio">${esc(c.bio)}</p>
           <ul class="ccard__focus">${c.focus.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-          <a class="ccard__link" href="./?coach=${c.id}&amp;view=week#tvarkarastis" data-coach-schedule="${c.id}">
-            ${count} ${plural(count, ['treniruotė', 'treniruotės', 'treniruočių'])} per savaitę · ${c.formats.map((f) => esc(formatById(f).name)).join(', ')}
+          <a class="ccard__link" href="${page('home')}?coach=${c.id}&amp;view=week#${SCHEDULE}" data-coach-schedule="${c.id}">
+            ${count} ${plural(count, ['treniruotė', 'treniruotės', 'treniruočių'], ['class', 'classes'])} ${tx('per savaitę', 'a week')} · ${c.formats.map((f) => esc(formatById(f).name)).join(', ')}
           </a>
         </div>
       </article>`;
@@ -254,7 +255,7 @@ export const coachesMarkup = () =>
 
 /** Home page: a small, quiet hint at the coaches inside the studio intro (links to Apie studiją). */
 export const coachStripMarkup = () => `
-  <ul class="cstrip" aria-label="Treneriai">
+  <ul class="cstrip" aria-label="${tx('Treneriai', 'Coaches')}">
     ${coaches
       .map(
         (c) => `<li><img src="${imgUrl(`${c.image.base}-${c.image.widths[0]}.webp`)}" width="480" height="640" alt="" loading="lazy" decoding="async" /><span>${esc(c.name)}</span></li>`,
@@ -265,20 +266,20 @@ export const coachStripMarkup = () => `
 export const pricingMarkup = () =>
   plans
     .map(
-      (p) => `<article class="plan" aria-labelledby="plan-${p.id}">
+      (p) => `<article class="plan" aria-labelledby="plan-${p.id}"${p.id === 'first' ? ` data-badge="${tx('Pirmam kartui', 'For your first visit')}"` : ''}>
         <div class="plan__head">
           <h3 class="plan__name" id="plan-${p.id}">${esc(p.name)}</h3>
           <p class="plan__summary">${esc(p.summary)}</p>
         </div>
         <p class="plan__price">${
           p.price === 0
-            ? '<span class="plan__amount plan__amount--word">Nemokamai</span>'
+            ? `<span class="plan__amount plan__amount--word">${tx('Nemokamai', 'Free')}</span>`
             : `<span class="plan__amount">${p.price}</span><span class="plan__cur">€</span>`
         }<span class="plan__unit">${esc(p.unit)}</span><span class="plan__demo">Demo</span></p>
         <ul class="plan__list">${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         ${
           p.id === 'first'
-            ? '<a class="btn btn--accent plan__cta" href="isbandyk.html">Rinktis treniruotę</a>'
+            ? `<a class="btn btn--accent plan__cta" href="${page('trial')}">${tx('Rinktis treniruotę', 'Choose a class')}</a>`
             : `<button class="btn btn--ink plan__cta" type="button" data-plan="${p.id}">${esc(p.cta)}</button>`
         }
       </article>`,
@@ -295,7 +296,7 @@ export const faqMarkup = () =>
     .map(
       (f) => `<details class="faq__item">
         <summary><span>${esc(f.q)}</span><i aria-hidden="true"></i></summary>
-        <div class="faq__a"><p>${esc(f.a)}</p>${'sample' in f && f.sample ? '<p class="faq__sample">Pavyzdinė taisyklė</p>' : ''}</div>
+        <div class="faq__a"><p>${esc(f.a)}</p>${'sample' in f && f.sample ? `<p class="faq__sample">${tx('Pavyzdinė taisyklė', 'Sample rule')}</p>` : ''}</div>
       </details>`,
     )
     .join('');
@@ -323,11 +324,11 @@ export const TRIAL_GUIDED: TrainingFormat['id'][] = ['mobility', 'functional', '
 
 export const trialChoicesMarkup = () => `
   <div class="trial__step">
-    <h3 class="trial__q" id="trial-q-format">Ką norėtum išbandyti?</h3>
+    <h3 class="trial__q" id="trial-q-format">${tx('Ką norėtum išbandyti?', 'What would you like to try?')}</h3>
     <div class="trial__opts" role="group" aria-labelledby="trial-q-format" data-trial-formats>
       <button class="trial__opt trial__opt--wide" type="button" data-trial-format="${TRIAL_ANY}" aria-pressed="true">
-        <span class="trial__opt-name">Nežinau – parinkite už mane</span>
-        <span class="trial__opt-hint">Treniruotės, tinkančios pradedantiesiems</span>
+        <span class="trial__opt-name">${tx('Nežinau – parinkite už mane', 'Not sure – pick for me')}</span>
+        <span class="trial__opt-hint">${tx('Treniruotės, tinkančios pradedantiesiems', 'Classes that suit beginners')}</span>
       </button>
       ${rhythmOrder()
         .map(
@@ -340,11 +341,11 @@ export const trialChoicesMarkup = () => `
     </div>
   </div>
   <div class="trial__step">
-    <h3 class="trial__q" id="trial-q-time">Kada tau patogu?</h3>
+    <h3 class="trial__q" id="trial-q-time">${tx('Kada tau patogu?', 'When suits you?')}</h3>
     <div class="trial__opts trial__opts--time" role="group" aria-labelledby="trial-q-time" data-trial-parts>
-      <button class="trial__chip" type="button" data-trial-part="${TRIAL_ANY}" aria-pressed="true">Bet kada</button>
-      <button class="trial__chip" type="button" data-trial-part="ryte" aria-pressed="false">Ryte</button>
-      <button class="trial__chip" type="button" data-trial-part="diena" aria-pressed="false">Dieną</button>
-      <button class="trial__chip" type="button" data-trial-part="vakare" aria-pressed="false">Vakare</button>
+      <button class="trial__chip" type="button" data-trial-part="${TRIAL_ANY}" aria-pressed="true">${tx('Bet kada', 'Any time')}</button>
+      <button class="trial__chip" type="button" data-trial-part="ryte" aria-pressed="false">${tx('Ryte', 'Morning')}</button>
+      <button class="trial__chip" type="button" data-trial-part="diena" aria-pressed="false">${tx('Dieną', 'Daytime')}</button>
+      <button class="trial__chip" type="button" data-trial-part="vakare" aria-pressed="false">${tx('Vakare', 'Evening')}</button>
     </div>
   </div>`;
