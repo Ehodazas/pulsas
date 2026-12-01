@@ -1385,3 +1385,37 @@ body:has([data-trial]) .site-footer__cta { display: none; } /* this page already
 /* Room for three result cards before the script fills the list (no shift of the content below). */
 .trial__list { min-height: 600px; }
 @media (min-width: 700px) { .trial__list { min-height: 420px; } }
+.field--offer { padding: 12px 14px; border-radius: 12px; background: var(--c-peach); } .field--offer label { font-weight: 650; }
+
+/* =========================================================
+   v2.6 polish: week view and the formats index in the same card language
+   ========================================================= */
+.timetable .week { border-top: 0; gap: 12px; }
+.timetable .week__day { border: 0; padding: 0; gap: 8px; }
+.timetable .week__name { font-size: 1.2rem; gap: 8px; }
+.timetable .week__name em { border-radius: 999px; padding: 3px 9px; background: var(--accent); color: var(--on-accent); }
+.timetable .wslot {
+  border: 1px solid var(--line-l); background: var(--c-off); border-radius: 12px; padding: 10px 12px; gap: 2px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.timetable .wslot:hover { background: #fff; color: var(--ink); border-color: var(--ink); }
+.timetable .wslot__fmt { font-stretch: 62%; font-weight: 860; font-size: 1.05rem; letter-spacing: 0; }
+.timetable .wslot__time { color: var(--ink); }
+.timetable .wslot__cap { color: var(--muted-l); font-weight: 650; }
+.timetable .wslot.is-full { opacity: 1; border-style: dashed; background: transparent; }
+.timetable .wslot.is-full .wslot__time, .timetable .wslot.is-full .wslot__fmt { color: var(--muted-l); }
+@media (min-width: 900px) {
+  .timetable .week__day { border-top: 0; padding-top: 0; box-shadow: none; }
+  .timetable .week__day.is-today { box-shadow: none; }
+  .timetable .week__day.is-today .wslot:not(.is-full) { border-color: var(--accent-deep); }
+}
+
+@media (min-width: 900px) {
+  .fmt-index { border-bottom: 0; display: grid; gap: 8px; }
+  .fmt-index li { border-top: 0; }
+  .fmt-index__btn { padding: 16px 20px 14px; border-radius: 14px; transition: background-color 0.25s; }
+  .fmt-index__btn:hover { background: var(--c-charcoal-2); }
+  .fmt-index__btn[aria-expanded='true'] { background: var(--c-charcoal-2); box-shadow: inset 4px 0 0 var(--accent); }
+  .fmt-index__btn[aria-expanded='true'] .fmt-index__name { transform: none; }
+  .fmt-index__lt { opacity: 1; }
+}

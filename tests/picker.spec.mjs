@@ -190,6 +190,22 @@ test.describe('registration @booking', () => {
     await expect(dialog.locator('[data-mail-status]')).toContainText('Svetainė nieko neišsiuntė');
   });
 
+  test('hero card form: "first visit" checkbox sends the same free-first-visit inquiry', async ({ page }) => {
+    await open(page, MON_16);
+    await page.getByTestId('pick-book').click();
+    const dialog = page.locator('dialog[data-register]');
+    const first = dialog.getByLabel(/Tai mano pirmas apsilankymas/);
+    await expect(first).not.toBeChecked();
+    await dialog.getByLabel(/Vardas ir pavardė/).fill('Testas Testaitis');
+    await dialog.getByLabel(/El. paštas/).fill('testas@pavyzdys.lt');
+    await first.check();
+    await dialog.getByLabel(/Sutinku/).check();
+    await dialog.getByRole('button', { name: 'Siųsti užklausą' }).click();
+    const href = await dialog.locator('[data-mail-open]').getAttribute('href');
+    expect(decodeURIComponent(href)).toContain('Nemokama pirma treniruotė: Strength');
+    expect(decodeURIComponent(href)).toContain('Pasiūlymas: pirma treniruotė nemokamai (0 €)');
+  });
+
   test('full session leads to the waitlist', async ({ page }) => {
     await open(page, TUE_16);
     await expect(page.getByTestId('pick-spots')).toHaveText('Vietų nebėra');

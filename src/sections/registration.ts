@@ -92,6 +92,7 @@ const describe = (ctx: RegContext) => {
 const formTemplate = (ctx: RegContext): string => {
   const d = describe(ctx);
   const commentRequired = ctx.kind === 'question';
+  const canClaimFirst = ctx.kind === 'session' && !ctx.firstFree && spotsLeft(ctx.session) > 0 && !!firstVisit;
   return `
   <div class="reg__panel">
     <header class="reg__head">
@@ -129,6 +130,10 @@ const formTemplate = (ctx: RegContext): string => {
         <p class="field__error" id="reg-comment-err" aria-live="polite"></p>
       </div>
       <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      ${canClaimFirst ? `<div class="field field--check field--offer">
+        <input id="reg-first" name="first" type="checkbox" value="1" />
+        <label for="reg-first">Tai mano pirmas apsilankymas – noriu nemokamos pirmos treniruotės <span class="field__opt">demo pasiūlymas</span></label>
+      </div>` : ''}
       <div class="field field--check">
         <input id="reg-consent" name="consent" type="checkbox" required aria-describedby="reg-consent-err reg-privacy" />
         <label for="reg-consent">Sutinku, kad mano duomenys būtų naudojami tik atsakyti į šią užklausą.</label>
@@ -230,10 +235,13 @@ function render(ctx: RegContext) {
     const data = new FormData(form);
     if (String(data.get('_gotcha') ?? '')) return; // bot honeypot
     const d = describe(ctx);
+    // "Tai mano pirmas apsilankymas" turns a regular registration into the same free-first-visit inquiry
+    // as the Išbandyk nemokamai page, so the studio receives one consistent type whatever the entry point.
+    const first = data.get('first') === '1';
     const payload: InquiryPayload = {
-      type: d.type,
-      subject: d.subject,
-      details: d.details,
+      type: first ? 'pirma nemokama treniruotė' : d.type,
+      subject: first ? `Nemokama pirma treniruotė: ${d.subject.replace(/^Registracija: /, '')}` : d.subject,
+      details: first ? `Pasiūlymas: pirma treniruotė nemokamai (0 €)\n${d.details}` : d.details,
       name: String(data.get('name')).trim(),
       email: String(data.get('email')).trim(),
       phone: String(data.get('phone') ?? '').trim() || undefined,

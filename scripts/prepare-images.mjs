@@ -20,7 +20,7 @@ const jobs = [
   // Hero (v2): coach working alongside a client. Near-square for the desktop column, 3:2 for phones (faces + the exercise).
   // Tighter than v2.0: faces, hands and the two coral/orange balls fill the frame (legs cropped) for more energy.
   { name: 'hero', src: 'functional-medball-coaching.jpg', crop: { left: 470, top: 40, width: 1440, height: 1420 }, widths: [720, 1080], punch: true },
-  { name: 'hero-m', src: 'functional-medball-coaching.jpg', crop: { left: 430, top: 60, width: 1680, height: 945 }, widths: [640, 1000, 1400], punch: true },
+  { name: 'hero-m', src: 'functional-medball-coaching.jpg', crop: { left: 430, top: 60, width: 1680, height: 945 }, widths: [640, 800, 1000, 1400], punch: true, quality: 68 },
   // Formats: square crops survive both the 4:3 (mobile) and 4:5 (desktop) frames.
   { name: 'fmt-functional', src: 'functional-stations.jpg', crop: { left: 160, top: 0, width: 1800, height: 1800 }, widths: [560, 960] },
   { name: 'fmt-strength', src: 'strength-back-squat.jpg', crop: { left: 560, top: 0, width: 1600, height: 1600 }, widths: [560, 960] },
@@ -40,7 +40,7 @@ for (const j of jobs) {
     let img = sharp(`photos-src/${j.src}`).extract(j.crop).resize({ width: w });
     if (j.punch) img = img.modulate({ saturation: 0.95 }).linear([1.12, 1.1, 1.06], [-14, -15, -16]); // hero: a little more contrast, balls stay vivid
     else if (!j.raw) img = j.mono ? mono(img) : grade(img);
-    await img.webp({ quality: 76, effort: 5 }).toFile(`${OUT}/${j.name}-${w}.webp`);
+    await img.webp({ quality: j.quality ?? 76, effort: 5 }).toFile(`${OUT}/${j.name}-${w}.webp`);
   }
   console.log('✓', j.name);
 }
