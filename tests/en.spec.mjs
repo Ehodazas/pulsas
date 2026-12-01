@@ -37,23 +37,44 @@ test.describe('English version @en', () => {
     });
   }
 
-  test('language switch goes to the same page in the other language and back', async ({ page }, testInfo) => {
+  // The visible header button from 380 px; on narrower phones the first link in the menu.
+  const switchTo = async (page, hreflang) => {
+    const button = page.getByTestId('lang-switch');
+    if (await button.isVisible()) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+      return button.click();
+    }
+    await page.locator('[data-menu-toggle]').click();
+    return page.locator(`.mobile-menu__lang[hreflang="${hreflang}"]`).click();
+  };
+
+  test('language button goes to the same page in the other language and back', async ({ page }) => {
     for (const p of PAGES) {
       await page.goto(p.lt);
-      const toEn = testInfo.project.name.startsWith('phone')
-        ? page.locator('.mobile-menu__foot a[hreflang="en"]')
-        : page.getByTestId('lang-switch');
-      if (testInfo.project.name.startsWith('phone')) await page.locator('[data-menu-toggle]').click();
-      await toEn.click();
+      await switchTo(page, 'en');
       await expect(page).toHaveURL(new RegExp(p.en.replace('index.html', '(index\\.html)?').replace('.', '\\.') + '$'));
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-      const toLt = testInfo.project.name.startsWith('phone')
-        ? page.locator('.mobile-menu__foot a[hreflang="lt"]')
-        : page.getByTestId('lang-switch');
-      if (testInfo.project.name.startsWith('phone')) await page.locator('[data-menu-toggle]').click();
-      await toLt.click();
+      await switchTo(page, 'lt');
       await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
     }
+  });
+
+  test('Lithuanian header shows a visible "EN" button from 380 px', async ({ page }) => {
+    await page.goto('');
+    const button = page.getByTestId('lang-switch');
+    if (page.viewportSize().width >= 380) {
+      await expect(button).toBeVisible();
+      await expect(button).toHaveText(/EN/);
+      const b = await button.boundingBox();
+      const cta = await page.getByTestId('header-cta').boundingBox();
+      expect(b.x + b.width).toBeLessThanOrEqual(cta.x); // no overlap with the offer button
+      expect(b.height).toBeGreaterThanOrEqual(40);
+    } else {
+      await expect(button).toBeHidden();
+      await page.locator('[data-menu-toggle]').click();
+      await expect(page.locator('.mobile-menu__lang')).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   });
 
   test('English home card and timetable', async ({ page }) => {

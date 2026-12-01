@@ -1427,3 +1427,28 @@ body:has([data-trial]) .site-footer__cta { display: none; } /* this page already
 .lang-switch:hover { color: var(--c-cream); }
 @media (min-width: 640px) { .lang-switch { display: inline-flex; } }
 .mobile-menu__foot { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+/* =========================================================
+   v2.8: visible language button (LT ⇄ EN)
+   ========================================================= */
+.lang-switch {
+  display: none; min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--c-cream) 45%, transparent); color: var(--c-cream);
+  font-size: 0.76rem; font-weight: 750; letter-spacing: 0.06em;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+.lang-switch:hover, .lang-switch:focus-visible { border-color: var(--accent); color: var(--accent); }
+/* Phones from 380 px: logo, language, offer and menu fit in one row */
+@media (min-width: 380px) {
+  .lang-switch { display: inline-flex; }
+}
+@media (min-width: 380px) and (max-width: 639px) {
+  .brand__word { font-size: 1.3rem; }
+  .brand__mark { width: 26px; }
+  .brand { gap: 6px; }
+  .site-header { gap: 6px; }
+  .site-header__cta { padding: 0 9px; font-size: 0.64rem; }
+  .lang-switch { min-width: 40px; padding: 0 8px; }
+}
+/* Very narrow phones: the language link leads the mobile menu instead */
+.mobile-menu__lang { display: inline-flex; align-items: center; min-height: 44px; font-weight: 750; }
