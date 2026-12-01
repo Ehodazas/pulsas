@@ -39,6 +39,7 @@ test.describe('English version @en', () => {
 
   // The visible header button from 380 px; on narrower phones the first link in the menu.
   const switchTo = async (page, hreflang) => {
+    await page.waitForLoadState('load'); // CSS decides which of the two switches is shown
     const button = page.getByTestId('lang-switch');
     if (await button.isVisible()) {
       await expect(button).toBeInViewport({ ratio: 1 });
