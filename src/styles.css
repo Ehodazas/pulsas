@@ -1419,3 +1419,6 @@ body:has([data-trial]) .site-footer__cta { display: none; } /* this page already
   .fmt-index__btn[aria-expanded='true'] .fmt-index__name { transform: none; }
   .fmt-index__lt { opacity: 1; }
 }
+
+/* Less coral competing with the header offer: the card time is ivory; coral stays for "ritmu", the pulse line and actions. */
+.pick__start { color: var(--c-cream); }
